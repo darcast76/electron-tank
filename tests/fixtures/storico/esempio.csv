@@ -1,0 +1,9 @@
+data;canale;kwh;costo_eur;note
+2023-10-03 08:32;electroverse;0,2;0,10;Colonnina A
+2023-10-03 08:34;electroverse;20,3;10,40;Colonnina A
+2023-10-05 18:37;electroverse;69,3;35,51;Colonnina A
+2023-11-09 09:08;electroverse;0,17;0,10;Colonnina B
+2023-11-09 09:11;electroverse;34,89;21,28;Colonnina B
+2023-11-14 20:40;electroverse;20,0;12,93;Colonnina C
+2023-12-11 09:21;electroverse;6,8;3,48;Colonnina D
+2023-12-13 13:23;electroverse;21,9;11,22;Colonnina D
