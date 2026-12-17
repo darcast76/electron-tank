@@ -207,14 +207,14 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T073 [P] [US6] Scrivere `tests/unit/wallbox.test.ts` con il file di esempio: tutti i casi di contracts/wallbox-csv.md "Casi di test dal file di esempio" (73 righe, 5 trascurabili, 64 episodi, 1.386.521 Wh, unioni del 29/09, 30/09 e 13/10/2023, sessioni del 16/10/2023 non unite, abbinamento della ricarica del 21/03/2024 alle 08:30, reimport idempotente) più episodi ambigui e righe non valide
+- [X] T073 [P] [US6] Scrivere `tests/unit/wallbox.test.ts` con il file di esempio: tutti i casi di contracts/wallbox-csv.md "Casi di test dal file di esempio" (73 righe, 5 trascurabili, 64 episodi, 1.386.521 Wh, unioni del 29/09, 30/09 e 13/10/2023, sessioni del 16/10/2023 non unite, abbinamento della ricarica del 21/03/2024 alle 08:30, reimport idempotente) più episodi ambigui e righe non valide
 
 ### Implementation for User Story 6
 
-- [ ] T074 [US6] Implementare `src/domain/wallbox.ts`: adapter `wallbox-garage-v1`, `normalizeRows`, `sessionKey`, `buildEpisodes` (100 Wh, 120 minuti) e `matchSessions` secondo contracts/wallbox-csv.md e data-model.md `WallboxMatchPreview`
-- [ ] T075 [US6] Implementare l'applicazione transazionale delle voci confermate in `src/data/wallboxImport.ts`: aggiornamento di data-model.md `Charge.energyWh`, `Charge.energySource` = `wallbox`, `Charge.wallboxSessionKey`; record con data-model.md `WallboxImport.sessionKey`, `WallboxImport.outcome`, `WallboxImport.chargeId`, `WallboxImport.importedAt` e `WallboxImport.fileName`; accodamento in `outbox`; gli episodi precedenti al punto zero diventano ricariche con data-model.md `Charge.kind` = `history` (FR-023, FR-024)
-- [ ] T076 [US6] Creare `src/ui/screens/ImportCsv.tsx`: scelta del file, mappatura manuale delle colonne se le intestazioni non corrispondono, anteprima per sezioni (correzioni kWh manuali → wallbox, non abbinate con aggiunta o scarto, ambigue con scelta, unite, trascurabili, non valide, già importate, storico precedente al punto zero), conferma; collegato al pulsante "Importa CSV wallbox" di `src/ui/screens/Ricariche.tsx` (FR-022)
-- [ ] T077 [US6] Scrivere `tests/e2e/wallbox.spec.ts`: import del file di esempio, conferma, verifica dei kWh corretti con badge "wallbox", reimport senza modifiche (quickstart.md V8)
+- [X] T074 [US6] Implementare `src/domain/wallbox.ts`: adapter `wallbox-garage-v1`, `normalizeRows`, `sessionKey`, `buildEpisodes` (100 Wh, 120 minuti) e `matchSessions` secondo contracts/wallbox-csv.md e data-model.md `WallboxMatchPreview`
+- [X] T075 [US6] Implementare l'applicazione transazionale delle voci confermate in `src/data/wallboxImport.ts`: aggiornamento di data-model.md `Charge.energyWh`, `Charge.energySource` = `wallbox`, `Charge.wallboxSessionKey`; record con data-model.md `WallboxImport.sessionKey`, `WallboxImport.outcome`, `WallboxImport.chargeId`, `WallboxImport.importedAt` e `WallboxImport.fileName`; accodamento in `outbox`; gli episodi precedenti al punto zero diventano ricariche con data-model.md `Charge.kind` = `history` (FR-023, FR-024)
+- [X] T076 [US6] Creare `src/ui/screens/ImportCsv.tsx`: scelta del file, mappatura manuale delle colonne se le intestazioni non corrispondono, anteprima per sezioni (correzioni kWh manuali → wallbox, non abbinate con aggiunta o scarto, ambigue con scelta, unite, trascurabili, non valide, già importate, storico precedente al punto zero), conferma; collegato al pulsante "Importa CSV wallbox" di `src/ui/screens/Ricariche.tsx` (FR-022)
+- [X] T077 [US6] Scrivere `tests/e2e/wallbox.spec.ts`: import del file di esempio, conferma, verifica dei kWh corretti con badge "wallbox", reimport senza modifiche (quickstart.md V8)
 
 **Checkpoint**: tutte le user story funzionano in modo indipendente
 

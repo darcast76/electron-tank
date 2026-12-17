@@ -171,6 +171,12 @@ export function Impostazioni() {
         </p>
         <div className="grid grid-cols-2 gap-2">
           <Link
+            to="/import/wallbox"
+            className="col-span-2 flex h-11 items-center justify-center rounded-[14px] border border-border bg-surface text-sm font-semibold"
+          >
+            Importa CSV wallbox
+          </Link>
+          <Link
             to="/import/storico"
             className="flex h-11 items-center justify-center rounded-[14px] border border-border bg-surface text-sm font-semibold"
           >

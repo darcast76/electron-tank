@@ -5,11 +5,11 @@ import { db } from '../data/db';
 import { BottomNav } from '../ui/components/BottomNav';
 import { Home } from '../ui/screens/Home';
 import { Impostazioni } from '../ui/screens/Impostazioni';
-import { InArrivo } from '../ui/screens/InArrivo';
 import { ModificaRicarica } from '../ui/screens/ModificaRicarica';
 import { NuovaRicarica } from '../ui/screens/NuovaRicarica';
 import { Ricariche } from '../ui/screens/Ricariche';
 import { Statistiche } from '../ui/screens/Statistiche';
+import { ImportCsv } from '../ui/screens/ImportCsv';
 import { Grafici } from '../ui/screens/Grafici';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { ImportStorico } from '../ui/screens/ImportStorico';
@@ -46,10 +46,7 @@ export function AppRoutes() {
         <Route path="/statistiche" element={<Statistiche />} />
         <Route path="/grafici" element={<Grafici />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route
-          path="/import/wallbox"
-          element={<InArrivo title="Import CSV wallbox" story="User Story 6" />}
-        />
+        <Route path="/import/wallbox" element={<ImportCsv />} />
         <Route path="/import/storico" element={<ImportStorico />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

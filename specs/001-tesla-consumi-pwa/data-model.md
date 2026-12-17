@@ -136,12 +136,15 @@ Per i grafici (FR-020): per ogni mese `YYYY-MM` → `{ kWhPer100km, km, energyWh
 spendByChannel }`; per ogni stagione e anno → `{ kWhPer100km }`, con confronto con lo stesso
 periodo dell'anno precedente.
 
-### WallboxMatchPreview
+### WallboxEpisode e WallboxMatchPreview
 
-Risultato dell'abbinamento del CSV, prima della conferma (FR-022):
-`{ corrections: [{ chargeId, fromWh, toWh, session }], unmatched: [session],
-ambiguous: [{ session, candidates: chargeId[] }], invalidRows: [{ line, reason }],
-alreadyImported: number }`.
+Le sessioni del CSV vengono pulite (sotto 100 Wh escluse) e quelle a ≤ 2 ore di distanza unite in
+un **episodio** `{ key, sessionKeys, start, end, energyWh, sessions, line }` (contracts/wallbox-csv.md).
+Anteprima dell'import, prima della conferma (FR-022):
+`{ corrections: [{ chargeId, fromWh, toWh, episode }], unmatched: [episode],
+ambiguous: [{ episode, candidates: chargeId[] }], history: [episode], notFound: chargeId[],
+invalidRows: [{ line, reason }], alreadyImported, negligible, merged }`. Gli episodi fino alla data
+del punto zero (`history`) diventano ricariche storiche di casa (FR-024).
 
 ## Relazioni
 

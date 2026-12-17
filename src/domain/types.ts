@@ -193,9 +193,23 @@ export interface SeasonPoint {
 export type SeasonalSeries = SeasonPoint[];
 
 export interface WallboxSession {
+  /** ISO con offset */
   start: string;
   end: string;
   energyWh: number;
+  /** Riga del file (1 = intestazioni). */
+  line: number;
+}
+
+/** Sessioni ravvicinate unite in un'unica ricarica (contracts/wallbox-csv.md, "Pulizia"). */
+export interface WallboxEpisode {
+  /** Chiave della prima sessione. */
+  key: string;
+  sessionKeys: string[];
+  start: string;
+  end: string;
+  energyWh: number;
+  sessions: number;
   line: number;
 }
 
@@ -204,10 +218,18 @@ export interface InvalidRow {
   reason: string;
 }
 
+/** Anteprima dell'import del CSV della wallbox (FR-022). */
 export interface WallboxMatchPreview {
-  corrections: { chargeId: string; fromWh: number; toWh: number; session: WallboxSession }[];
-  unmatched: WallboxSession[];
-  ambiguous: { session: WallboxSession; candidates: string[] }[];
+  corrections: { chargeId: string; fromWh: number; toWh: number; episode: WallboxEpisode }[];
+  /** Episodi senza ricarica dopo il punto zero: da aggiungere o scartare. */
+  unmatched: WallboxEpisode[];
+  ambiguous: { episode: WallboxEpisode; candidates: string[] }[];
+  /** Episodi fino alla data del punto zero: diventano ricariche storiche (FR-024). */
+  history: WallboxEpisode[];
+  /** Ricariche di casa nel periodo del file senza episodio (solo informativo). */
+  notFound: string[];
   invalidRows: InvalidRow[];
   alreadyImported: number;
+  negligible: number;
+  merged: number;
 }

@@ -8,7 +8,8 @@ import { Card } from '../components/Card';
 import { ChargeRow } from '../components/ChargeRow';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { RettificaPrezzo } from '../components/RettificaPrezzo';
-import { CheckIcon } from '../components/icons';
+import { CheckIcon, UploadIcon } from '../components/icons';
+import { Link } from 'react-router';
 import { useCharges, useHomePrices, usePendingKeys, useSettings } from '../hooks/useData';
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -55,7 +56,18 @@ export function Ricariche() {
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-3.5 px-5 pb-32 pt-6">
-      <ScreenHeader title="Ricariche" />
+      <ScreenHeader
+        title="Ricariche"
+        right={
+          <Link
+            to="/import/wallbox"
+            className="flex h-11 items-center gap-2 rounded-[14px] border border-border bg-surface px-3.5 text-[13px] font-semibold"
+          >
+            <UploadIcon size={18} />
+            Importa CSV wallbox
+          </Link>
+        }
+      />
       {charges && charges.length === 0 && (
         <Card tone="dashed" className="text-sm text-muted">
           Nessuna ricarica registrata. Tocca + per inserire la prima.
