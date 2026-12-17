@@ -95,9 +95,10 @@ export function normalizeRows(
   return { sessions, invalid };
 }
 
-/** SHA-256(inizio|Wh), primi 16 caratteri esadecimali (contracts/wallbox-csv.md). */
+/** SHA-256(inizio locale|Wh), primi 16 caratteri esadecimali (contracts/wallbox-csv.md). */
 export async function sessionKey(s: WallboxSession): Promise<string> {
-  const data = new TextEncoder().encode(`${s.start}|${s.energyWh}`);
+  // Ora locale del file (senza offset): la stessa chiave su dispositivi in fusi diversi.
+  const data = new TextEncoder().encode(`${s.start.slice(0, 19)}|${s.energyWh}`);
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
   return [...hash.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -155,6 +156,9 @@ export function matchEpisodes(
     (c) => c.kind === 'live' && opts.homeChannelIds.includes(c.channelId),
   );
   const byEpisode = new Map<string, Charge[]>();
+  // Chiavi già usate da ricariche di qualsiasi tipo: sopravvivono al ripristino dal foglio,
+  // a differenza della tabella locale wallboxImports.
+  const keyed = new Set(charges.map((c) => c.wallboxSessionKey).filter((k): k is string => !!k));
   const notFound: string[] = [];
   const first = sorted[0] ? Date.parse(sorted[0].start) : Infinity;
   const last = sorted.length ? Math.max(...sorted.map((e) => Date.parse(e.end))) : -Infinity;
@@ -185,9 +189,7 @@ export function matchEpisodes(
   };
   for (const ep of sorted) {
     const matched = byEpisode.get(ep.key) ?? [];
-    const done =
-      ep.sessionKeys.every((k) => imported.has(k)) ||
-      matched.some((c) => c.energySource === 'wallbox' && c.wallboxSessionKey === ep.key);
+    const done = ep.sessionKeys.every((k) => imported.has(k)) || keyed.has(ep.key);
     if (done) {
       out.alreadyImported += 1;
     } else if (matched.length > 1) {

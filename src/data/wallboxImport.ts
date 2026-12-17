@@ -62,7 +62,12 @@ export async function applyWallboxImport(
   }));
   const existing = await db.charges.toArray();
   for (const c of additions) {
-    const { errors } = validateCharge(c, [...existing, ...additions.filter((o) => o !== c)], settings, now);
+    const { errors } = validateCharge(
+      c,
+      [...existing, ...additions.filter((o) => o !== c)],
+      settings,
+      now,
+    );
     if (errors.length) throw new ChargeValidationError(errors, []);
   }
 
@@ -82,7 +87,11 @@ export async function applyWallboxImport(
     }
     for (const c of additions) {
       await db.charges.add(c);
-      await record(d.additions.find((a) => a.episode.key === c.wallboxSessionKey)!.episode, 'added', c.id);
+      await record(
+        d.additions.find((a) => a.episode.key === c.wallboxSessionKey)!.episode,
+        'added',
+        c.id,
+      );
       await enqueue('charge', c.id, 'upsert', now);
     }
     for (const episode of d.history) {

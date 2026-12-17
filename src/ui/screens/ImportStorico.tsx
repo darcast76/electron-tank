@@ -17,7 +17,10 @@ export function ImportStorico() {
         </p>
         <HistoryImport />
       </Card>
-      <Link to="/nuova?storico=1" className="text-center text-sm font-semibold text-accent-text">
+      <Link
+        to="/nuova?storico=1&da=%2Fimport%2Fstorico"
+        className="text-center text-sm font-semibold text-accent-text"
+      >
         Aggiungi una ricarica storica a mano
       </Link>
     </main>

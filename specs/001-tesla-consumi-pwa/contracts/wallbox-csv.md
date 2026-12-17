@@ -44,8 +44,10 @@ Ordine: prima si escludono le trascurabili, poi si uniscono le ravvicinate.
 
 ## Chiave di sessione
 
-`sessionKey = SHA-256(startISO + "|" + energyWh)` troncato a 16 caratteri esadecimali, calcolata
-per ogni sessione grezza. Un episodio ha come chiave quella della sua prima sessione e registra in
+`sessionKey = SHA-256(inizio locale "AAAA-MM-GGTHH:mm:ss" + "|" + energyWh)` troncato a 16 caratteri
+esadecimali, calcolata per ogni sessione grezza; senza offset, così è uguale su dispositivi in fusi
+diversi. Un episodio è già importato anche quando una ricarica (di qualsiasi tipo, quindi anche
+ripristinata dal foglio) ne porta la chiave. Un episodio ha come chiave quella della sua prima sessione e registra in
 `wallboxImports` le chiavi di tutte le sessioni che lo compongono. Una sessione con chiave già
 presente è "già importata" e ignorata (reimportazione idempotente, FR-023).
 

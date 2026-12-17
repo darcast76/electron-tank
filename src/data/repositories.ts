@@ -77,13 +77,23 @@ export async function addCharge(input: ChargeDraft, opts: WriteOptions = {}): Pr
   return charge;
 }
 
-export async function updateCharge(id: string, input: ChargeDraft, opts: WriteOptions = {}): Promise<Charge> {
+export async function updateCharge(
+  id: string,
+  input: ChargeDraft,
+  opts: WriteOptions = {},
+): Promise<Charge> {
   const now = opts.now ?? new Date();
   const current = await db.charges.get(id);
   if (!current) throw new Error('Ricarica non trovata');
   const draft = await normalize(input);
   await checked(draft, opts, id);
-  const updated: Charge = { ...current, ...draft, updatedAt: toIsoWithOffset(now) };
+  const manualEnergy = draft.energyWh !== current.energyWh;
+  const updated: Charge = {
+    ...current,
+    ...draft,
+    ...(manualEnergy ? { energySource: 'manual' as const, wallboxSessionKey: null } : {}),
+    updatedAt: toIsoWithOffset(now),
+  };
   await db.transaction('rw', db.charges, db.outbox, async () => {
     await db.charges.put(updated);
     await enqueue('charge', id, 'upsert', now);
@@ -135,7 +145,10 @@ export async function saveBaseline(
  * Import transazionale delle ricariche storiche già validate (FR-024): data-model.md
  * Charge.kind = history, Charge.energySource = import, una voce di coda per ricarica.
  */
-export async function importHistory(drafts: ChargeDraft[], opts: { now?: Date } = {}): Promise<number> {
+export async function importHistory(
+  drafts: ChargeDraft[],
+  opts: { now?: Date } = {},
+): Promise<number> {
   const now = opts.now ?? new Date();
   const stamp = toIsoWithOffset(now);
   const charges: Charge[] = drafts.map((d) => ({
@@ -177,17 +190,29 @@ export async function setHomePrice(
   const now = opts.now ?? new Date();
   const errors = validateHomePrice(month, priceE4);
   if (errors.length) throw new HomePriceValidationError(errors);
-  const price: HomePrice = { month, priceE4, status: opts.status ?? 'bill', updatedAt: toIsoWithOffset(now) };
+  const price: HomePrice = {
+    month,
+    priceE4,
+    status: opts.status ?? 'bill',
+    updatedAt: toIsoWithOffset(now),
+  };
   const settings = await getSettings();
   const homeIds = new Set(settings.channels.filter((c) => c.priceType === 'home').map((c) => c.id));
 
   await db.transaction('rw', db.homePrices, db.charges, db.outbox, async () => {
     const prices = await db.homePrices.toArray();
     const home = (await db.charges.toArray()).filter((c) => homeIds.has(c.channelId));
-    const affected = new Set(monthsAffectedByPrice(month, home.map((c) => localMonthOf(c.at)), prices));
+    const affected = new Set(
+      monthsAffectedByPrice(
+        month,
+        home.map((c) => localMonthOf(c.at)),
+        prices,
+      ),
+    );
     await db.homePrices.put(price);
     await enqueue('homePrice', month, 'upsert', now);
-    for (const c of home) if (affected.has(localMonthOf(c.at))) await enqueue('charge', c.id, 'upsert', now);
+    for (const c of home)
+      if (affected.has(localMonthOf(c.at))) await enqueue('charge', c.id, 'upsert', now);
   });
   notifyLocalChange();
   return price;

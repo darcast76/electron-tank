@@ -91,4 +91,17 @@ describe('repository delle ricariche (FR-007, FR-013)', () => {
     expect(await db.charges.get(c.id)).toBeUndefined();
     expect((await pendingEntries()).map((e) => e.op)).toEqual(['delete']);
   });
+
+  it('kWh modificati a mano su una ricarica corretta dalla wallbox: torna "manual"', async () => {
+    const c = await addCharge(draft(), { now: NOW });
+    await db.charges.update(c.id, { energySource: 'wallbox', wallboxSessionKey: 'k1' });
+    const same = await updateCharge(c.id, draft({ notes: 'nota' }), { now: NOW });
+    expect(same).toMatchObject({ energySource: 'wallbox', wallboxSessionKey: 'k1' });
+    const edited = await updateCharge(c.id, draft({ energyWh: 15000 }), { now: NOW });
+    expect(edited).toMatchObject({
+      energyWh: 15000,
+      energySource: 'manual',
+      wallboxSessionKey: null,
+    });
+  });
 });

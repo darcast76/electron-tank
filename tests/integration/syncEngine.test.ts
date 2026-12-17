@@ -95,7 +95,7 @@ describe('motore di sincronizzazione (FR-013, SC-003)', () => {
     const engine = createSyncEngine({ http, auth });
     await save(charge('a', 12700));
     state.faults.push({
-      match: (m, u) => m === 'POST' && u.includes(':append'),
+      match: (m, u) => m === 'POST' && u.includes('Ricariche') && u.includes(':append'),
       kind: 'drop',
       times: 6,
     });

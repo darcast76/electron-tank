@@ -15,7 +15,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-[96px] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[18px] border border-border bg-surface px-4 py-3 shadow-lg"
+      className="fixed inset-x-0 top-4 z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[18px] border border-border bg-surface px-4 py-3 shadow-lg"
       style={{ width: 'calc(100% - 40px)' }}
     >
       <span className="text-sm font-semibold">Nuova versione disponibile</span>

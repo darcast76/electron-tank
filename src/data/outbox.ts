@@ -3,7 +3,8 @@ import type { OutboxEntity, OutboxEntry, OutboxOp } from '../domain/types';
 import { toIsoWithOffset } from '../domain/units';
 
 /** Chiave della coda: al massimo una voce per entità (data-model.md OutboxEntry.key). */
-export const outboxKey = (entity: OutboxEntity, entityId: string): string => `${entity}:${entityId}`;
+export const outboxKey = (entity: OutboxEntity, entityId: string): string =>
+  `${entity}:${entityId}`;
 
 /**
  * Accoda una modifica. Va chiamata DENTRO la transazione che scrive l'entità

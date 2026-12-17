@@ -200,4 +200,28 @@ describe('righe non valide e formato', () => {
     expect(parsed.adapter).toBeNull();
     expect(parsed.headers).toEqual(['Start', 'Stop', 'kWh']);
   });
+
+  it('storico ripristinato dal foglio (chiave sulla ricarica, wallboxImports vuota): niente doppioni', () => {
+    const restored = episodes.map((e, n) =>
+      home(`h${n}`, new Date(e.end), e.energyWh, {
+        kind: 'history',
+        odometerKm: null,
+        levelPct: null,
+        energySource: 'wallbox',
+        wallboxSessionKey: e.key,
+      }),
+    );
+    const p = matchEpisodes(episodes, restored, new Set(), {
+      baselineDate: '2024-12-31',
+      homeChannelIds: ['casa'],
+    });
+    expect(p.history).toEqual([]);
+    expect(p.alreadyImported).toBe(64);
+  });
+
+  it('la chiave non dipende dal fuso orario del dispositivo', async () => {
+    const s = sessions[0]!;
+    const shifted = { ...s, start: `${s.start.slice(0, 19)}+00:00` };
+    expect(await sessionKey(shifted)).toBe(await sessionKey(s));
+  });
 });

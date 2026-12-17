@@ -47,4 +47,47 @@ describe('impostazioni', () => {
   it('persistenza dello spazio: nessun errore se il browser non la supporta', async () => {
     await expect(requestPersistentStorage()).resolves.toBe(false);
   });
+
+  it('cambio del prezzo standard o del nome di un canale: riaccoda le ricariche interessate', async () => {
+    const put = (id: string, at: string, channelId: string) =>
+      db.charges.put({
+        id,
+        at,
+        kind: 'live',
+        odometerKm: 10000,
+        energyWh: 20000,
+        channelId,
+        levelPct: 65,
+        costCents: channelId === 'casa' ? null : 1000,
+        energySource: 'manual',
+        wallboxSessionKey: null,
+        notes: '',
+        createdAt: at,
+        updatedAt: at,
+      });
+    await put('oct', '2026-10-05T20:00:00+02:00', 'casa'); // nessun prezzo: usa lo standard
+    await put('dec', '2026-12-05T20:00:00+01:00', 'casa'); // eredita il prezzo di novembre
+    await put('sc', '2026-10-06T20:00:00+02:00', 'supercharger');
+    await db.homePrices.put({ month: '2026-11', priceE4: 2800, status: 'bill', updatedAt: 'u' });
+
+    await updateSettings({ defaultHomePriceE4: 2500 });
+    expect((await pendingEntries()).map((e) => e.key).sort()).toEqual([
+      'charge:oct',
+      'settings:settings',
+    ]);
+
+    await db.outbox.clear();
+    const s = await getSettings();
+    await updateSettings({
+      channels: s.channels.map((c) => (c.id === 'supercharger' ? { ...c, name: 'Tesla SC' } : c)),
+    });
+    expect((await pendingEntries()).map((e) => e.key).sort()).toEqual([
+      'charge:sc',
+      'settings:settings',
+    ]);
+
+    await db.outbox.clear();
+    await updateSettings({ theme: 'dark' });
+    expect((await pendingEntries()).map((e) => e.key)).toEqual(['settings:settings']);
+  });
 });

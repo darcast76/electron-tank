@@ -18,7 +18,7 @@ export function NuovaRicarica() {
             ? 'Prima del punto zero: senza odometro né livello'
             : `Oggi, ${formatShortDate(now.toISOString())} · ${time}`
         }
-        backTo={history ? '/onboarding' : '/'}
+        backTo={history ? (params.get('da') ?? '/onboarding') : '/'}
       />
       <ChargeForm
         kind={history ? 'history' : 'live'}

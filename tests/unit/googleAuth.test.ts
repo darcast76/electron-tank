@@ -95,3 +95,30 @@ describe('autenticazione Google (research R5)', () => {
     delete window.google;
   });
 });
+
+describe('richieste concorrenti silenziose e interattive', () => {
+  it('il tocco dell’utente non riusa una richiesta silenziosa in corso', async () => {
+    const prompts: (string | undefined)[] = [];
+    const callbacks: ((r: { access_token?: string; error?: string }) => void)[] = [];
+    const oauth2 = {
+      initTokenClient: (cfg: {
+        callback: (r: { access_token?: string; error?: string }) => void;
+      }) => ({
+        requestAccessToken: (o?: { prompt?: string }) => {
+          prompts.push(o?.prompt);
+          callbacks.push(cfg.callback);
+        },
+      }),
+    };
+    const auth = createGoogleAuth({ clientId: 'id', loadScript: async () => oauth2, now: () => 0 });
+    const silent = auth.getToken();
+    const interactive = auth.getToken({ interactive: true, forceRefresh: true });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(prompts).toEqual(['none', '']);
+    callbacks[0]!({ error: 'consent_required' });
+    callbacks[1]!({ access_token: 'T' });
+    await expect(silent).rejects.toBeInstanceOf(AuthRequiredError);
+    await expect(interactive).resolves.toBe('T');
+    await expect(auth.getToken()).resolves.toBe('T');
+  });
+});

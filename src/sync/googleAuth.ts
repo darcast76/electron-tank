@@ -103,11 +103,14 @@ export function createGoogleAuth(options: GoogleAuthOptions): TokenProvider {
   return {
     async getToken(opts = {}) {
       if (!opts.forceRefresh && current && current.expiresAt > now()) return current.token;
-      if (pending) return pending;
-      pending = request(opts.interactive ? '' : 'none').finally(() => {
-        pending = null;
+      // Una richiesta silenziosa in corso si riusa solo per un'altra silenziosa: il tocco
+      // dell'utente ("Collega", "Riconnetti") deve aprire il consenso.
+      if (pending && !opts.interactive && !opts.forceRefresh) return pending;
+      const p: Promise<string> = request(opts.interactive ? '' : 'none').finally(() => {
+        if (pending === p) pending = null;
       });
-      return pending;
+      pending = p;
+      return p;
     },
     invalidate() {
       current = null;
