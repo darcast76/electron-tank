@@ -38,8 +38,8 @@ desktop moderni per sviluppo e consultazione
 
 **Project Type**: Applicazione web single-page (PWA), progetto singolo senza backend
 
-**Performance Goals**: apertura a freddo dell'app installata < 2 s (Lighthouse, profilo mobile con
-rallentamento CPU 4×); salvataggio
+**Performance Goals**: apertura a freddo dell'app installata < 2 s (profilo mobile con
+rallentamento CPU 4×, tests/e2e/performance.spec.ts); salvataggio
 di una ricarica percepito come istantaneo (< 100 ms, scrittura locale); ricalcolo completo delle
 statistiche < 100 ms su 2.000 ricariche
 

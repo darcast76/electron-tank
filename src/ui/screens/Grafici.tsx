@@ -142,6 +142,7 @@ export function Grafici() {
               .join(', ')}`}
           >
             <Line
+              aria-hidden="true"
               data={{
                 labels: MONTH_INITIALS,
                 datasets: [
@@ -228,6 +229,7 @@ export function Grafici() {
                 .join(', ')}`}
             >
               <Bar
+                aria-hidden="true"
                 data={{
                   labels: spendMonths.map((p) => shortMonth(p.month)),
                   datasets: spendChannels.map((ch) => ({
@@ -275,6 +277,7 @@ export function Grafici() {
             }`}
           >
             <Bar
+              aria-hidden="true"
               data={{
                 labels: lastIntervals.map((i) => formatShortDate(i.endAt)),
                 datasets: [
@@ -310,6 +313,7 @@ export function Grafici() {
               .join(', ')}`}
           >
             <Line
+              aria-hidden="true"
               data={{
                 labels: costMonths.map((p) => shortMonth(p.month)),
                 datasets: [

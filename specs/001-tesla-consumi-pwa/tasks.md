@@ -224,11 +224,11 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 
 **Purpose**: qualità trasversale e rilascio
 
-- [ ] T078 [P] Creare `src/ui/components/UpdatePrompt.tsx` ("Nuova versione disponibile") collegato a vite-plugin-pwa e verificare l'apertura offline dell'app installata (quickstart.md V10)
-- [ ] T079 [P] Scrivere `tests/e2e/a11y.spec.ts` con @axe-core/playwright su tutte le schermate in tema chiaro e scuro: contrasto ≥ 4,5:1, etichette dei campi, `aria-label` dei pulsanti con sola icona (quickstart.md V11)
-- [ ] T080 [P] Scrivere `README.md`: scopo, configurazione del progetto Google Cloud e del client OAuth, comandi, deploy su GitHub Pages, nota sulla privacy: `data/` non versionato, fixture solo anonime
-- [ ] T081 Verificare la copertura ≥ 90% su `src/domain/` e `src/sync/` con `npm test -- --coverage` e colmare le lacune nei test esistenti
-- [ ] T082 [P] Scrivere `tests/e2e/performance.spec.ts`: apertura a freddo della build installabile < 2 s con Lighthouse (profilo mobile, CPU 4×) e inserimento di una ricarica Casa dalla Home al salvataggio con al massimo 3 campi digitati e < 20 s di interazione simulata (plan.md Performance Goals, SC-001)
+- [X] T078 [P] Creare `src/ui/components/UpdatePrompt.tsx` ("Nuova versione disponibile") collegato a vite-plugin-pwa e verificare l'apertura offline dell'app installata (quickstart.md V10)
+- [X] T079 [P] Scrivere `tests/e2e/a11y.spec.ts` con @axe-core/playwright su tutte le schermate in tema chiaro e scuro: contrasto ≥ 4,5:1, etichette dei campi, `aria-label` dei pulsanti con sola icona (quickstart.md V11)
+- [X] T080 [P] Scrivere `README.md`: scopo, configurazione del progetto Google Cloud e del client OAuth, comandi, deploy su GitHub Pages, nota sulla privacy: `data/` non versionato, fixture solo anonime
+- [X] T081 Verificare la copertura ≥ 90% su `src/domain/` e `src/sync/` con `npm test -- --coverage` e colmare le lacune nei test esistenti
+- [X] T082 [P] Scrivere `tests/e2e/performance.spec.ts`: apertura a freddo della build installabile < 2 s con CPU rallentata 4× via Chrome DevTools Protocol (profilo mobile) e inserimento di una ricarica Casa dalla Home al salvataggio con al massimo 3 campi digitati e < 20 s di interazione simulata (plan.md Performance Goals, SC-001)
 - [ ] T083 Aprire la PR da `001-tesla-consumi-pwa` verso `main` con CI verde e review (anche `/code-review`) prima del merge (costituzione, Flusso di Sviluppo)
 - [ ] T084 Eseguire gli scenari V1-V11 di `specs/001-tesla-consumi-pwa/quickstart.md` con un account Google di test e riportare l'esito
 
