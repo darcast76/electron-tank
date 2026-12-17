@@ -75,4 +75,31 @@ describe('anomalie (FR-021, research R9)', () => {
     markAnomalies(list, 15);
     expect(list[1]!.anomaly).toBeNull();
   });
+
+  it('stessi risultati della definizione diretta su dati generati (finestra a 90 giorni)', () => {
+    const list: ConsumptionInterval[] = [];
+    const t0 = Date.parse('2026-01-01T20:00:00+01:00');
+    for (let n = 0; n < 200; n++) {
+      // meno di un anno (200 × 1,7 giorni): vale solo la finestra dei 90 giorni
+      const end = new Date(t0 + n * 1.7 * 86400000 + ((n * 7919) % 13) * 3600000).toISOString();
+      list.push(iv(`g${n}`, end, 60 + ((n * 37) % 90), 13 + ((n * 53) % 90) / 10));
+    }
+    const naive = list.map((i) => {
+      const end = Date.parse(i.endAt);
+      const win = list.filter(
+        (o) => o !== i && Date.parse(o.endAt) < end && Date.parse(o.endAt) >= end - 90 * 86400000,
+      );
+      const km = win.reduce((a, o) => a + o.km, 0);
+      const wh = win.reduce((a, o) => a + o.energyWh, 0);
+      return km >= 300 ? (wh / 1000 / km) * 100 : null;
+    });
+    const out = markAnomalies(list, 0);
+    out.forEach((o, n) => {
+      // con soglia 0 ogni intervallo sopra il riferimento è marcato: il riferimento deve coincidere
+      if (o.anomaly) expect(o.anomaly.referenceKWhPer100km).toBeCloseTo(naive[n]!, 9);
+      else if (naive[n] !== null)
+        expect(list[n]!.kWhPer100km).toBeLessThanOrEqual(naive[n]! + 1e-9);
+    });
+    expect(out.filter((o) => o.anomaly).length).toBeGreaterThan(30);
+  });
 });
