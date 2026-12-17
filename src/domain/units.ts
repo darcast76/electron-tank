@@ -81,23 +81,34 @@ export function fromLocalInputValue(value: string): string {
   return toIsoWithOffset(new Date(y, mo - 1, d, h, mi, 0));
 }
 
+// Un solo formattatore: crearne uno per chiamata costa ~0,1 ms (plan.md, Performance Goals).
+const ROME_PARTS = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 function romeParts(iso: string): Record<string, string> {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(iso));
+  const parts = ROME_PARTS.formatToParts(new Date(iso));
   return Object.fromEntries(parts.map((p) => [p.type, p.value]));
 }
 
+const monthCache = new Map<string, string>();
+
 /** Mese di riferimento (YYYY-MM) nel fuso Europe/Rome. */
 export function localMonthOf(iso: string): string {
-  const p = romeParts(iso);
-  return `${p.year}-${p.month}`;
+  let m = monthCache.get(iso);
+  if (m === undefined) {
+    const p = romeParts(iso);
+    m = `${p.year}-${p.month}`;
+    if (monthCache.size > 20000) monthCache.clear();
+    monthCache.set(iso, m);
+  }
+  return m;
 }
 
 /** "2026-12-17 19:42" nel fuso Europe/Rome (formato del foglio). */
@@ -121,4 +132,18 @@ export function monthLabel(month: string): string {
     month: 'long',
     year: 'numeric',
   }).format(new Date(Date.UTC(y, m - 1, 15)));
+}
+
+/** kWh/100 km con un decimale: 15.04 → "15,0". */
+export const formatKWh100 = (v: number): string => formatDecimal(v, 1);
+
+/** km/kWh con due decimali: 6.666 → "6,67". */
+export const formatKmPerKwh = (v: number): string => formatDecimal(v, 2);
+
+/** Costo al km in euro con tre decimali: 4.39 cent → "€0,044". */
+export const formatEuroPerKm = (cents: number): string => `€${formatDecimal(cents / 100, 3)}`;
+
+/** Data locale YYYY-MM-DD (fuso del dispositivo), per i campi data e i periodi personalizzati. */
+export function toLocalDateValue(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }

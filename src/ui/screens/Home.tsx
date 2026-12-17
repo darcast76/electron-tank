@@ -2,34 +2,72 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { chargeCost } from '../../domain/costs';
 import { findChannel } from '../../domain/channels';
-import { formatEuro, formatKWh, localMonthOf, monthLabel } from '../../domain/units';
+import {
+  formatDecimal,
+  formatEuro,
+  formatEuroPerKm,
+  formatKWh,
+  formatKWh100,
+  formatKm,
+  formatKmPerKwh,
+  formatShortDate,
+  localMonthOf,
+  monthLabel,
+  toLocalDateValue,
+} from '../../domain/units';
 import { outboxKey } from '../../data/outbox';
 import { Card } from '../components/Card';
 import { ChargeRow } from '../components/ChargeRow';
 import { SyncChip } from '../components/SyncChip';
 import { SlidersIcon } from '../components/icons';
-import { useCharges, useHomePrices, usePendingKeys, useSettings } from '../hooks/useData';
+import { useHomePrices, usePendingKeys } from '../hooks/useData';
+import { useStats } from '../hooks/useStats';
 
-/** Home (mockup): intestazione, stato di sync, riepilogo del mese, ultime ricariche. */
+const DAY = 86400000;
+
+/** Home (mockup): consumo degli ultimi 30 giorni, costo al km, spesa del mese, ultimo intervallo. */
 export function Home() {
-  const charges = useCharges();
-  const settings = useSettings();
+  const { loaded, charges, settings, intervals, statsFor } = useStats();
   const prices = useHomePrices();
   const pending = usePendingKeys();
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const today = now.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
 
+  const last30 = statsFor({ kind: '30d' }, 'all', now);
+  const prev30 = statsFor(
+    {
+      kind: 'custom',
+      from: toLocalDateValue(new Date(now.getTime() - 60 * DAY)),
+      to: toLocalDateValue(new Date(now.getTime() - 31 * DAY)),
+    },
+    'all',
+    now,
+  );
+  const delta =
+    last30.kWhPer100km !== null && prev30.kWhPer100km !== null
+      ? ((last30.kWhPer100km - prev30.kWhPer100km) / prev30.kWhPer100km) * 100
+      : null;
+
+  const ordered = useMemo(
+    () => [...intervals].sort((a, b) => Date.parse(a.endAt) - Date.parse(b.endAt)),
+    [intervals],
+  );
+  const spark = ordered.slice(-12);
+  const lastInterval = ordered[ordered.length - 1];
+  const sparkMin = Math.min(...spark.map((i) => i.kWhPer100km));
+  const sparkMax = Math.max(...spark.map((i) => i.kWhPer100km));
+
   const recent = useMemo(
-    () => [...(charges ?? [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 2),
+    () => [...charges].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 2),
     [charges],
   );
 
   const month = localMonthOf(now.toISOString());
-  const summary = useMemo(() => {
-    const list = (charges ?? []).filter((c) => localMonthOf(c.at) === month);
+  const monthSpend = useMemo(() => {
     let cents = 0;
     let provisional = false;
-    for (const c of list) {
+    for (const c of charges) {
+      if (localMonthOf(c.at) !== month) continue;
       const cost = chargeCost(
         c,
         findChannel(settings.channels, c.channelId),
@@ -39,10 +77,8 @@ export function Home() {
       cents += cost.cents;
       provisional ||= cost.provisional;
     }
-    return { count: list.length, wh: list.reduce((a, c) => a + c.energyWh, 0), cents, provisional };
+    return { cents, provisional };
   }, [charges, settings, prices, month]);
-
-  const monthName = monthLabel(month).split(' ')[0];
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-3.5 px-5 pb-32 pt-6">
@@ -64,34 +100,112 @@ export function Home() {
       </header>
 
       <Card tone="accent" className="flex flex-col gap-3.5 rounded-[28px] p-5">
-        <span className="text-[13px] font-semibold">Spesa di {monthName}</span>
-        <div className="flex items-baseline gap-2">
-          <span className="font-display text-[56px] font-semibold leading-none tracking-tighter">
-            {formatEuro(summary.cents)}
-          </span>
-          {summary.provisional && (
+        <div className="flex items-center justify-between">
+          <span className="text-[13px] font-semibold">Consumo · ultimi 30 giorni</span>
+          {delta !== null && (
             <span className="rounded-full bg-black/10 px-2.5 py-1 text-xs font-bold">
-              provvisoria
+              {delta <= 0 ? '−' : '+'}
+              {formatDecimal(Math.abs(delta), 0)}% vs 30 gg prima
             </span>
           )}
         </div>
-        <div className="flex gap-6">
-          <span className="flex flex-col">
-            <span className="font-display text-[22px] font-semibold">{summary.count}</span>
-            <span className="text-xs font-medium">
-              {summary.count === 1 ? 'ricarica' : 'ricariche'}
-            </span>
-          </span>
-          <span className="flex flex-col">
-            <span className="font-display text-[22px] font-semibold">{formatKWh(summary.wh)}</span>
-            <span className="text-xs font-medium">kWh caricati</span>
-          </span>
-        </div>
+        {last30.kWhPer100km !== null ? (
+          <>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-[64px] font-semibold leading-none tracking-tighter">
+                {formatKWh100(last30.kWhPer100km)}
+              </span>
+              <span className="text-[15px] font-semibold">kWh/100 km</span>
+            </div>
+            <div className="flex items-end justify-between gap-4">
+              <span className="flex flex-col gap-0.5">
+                <span className="font-display text-[22px] font-semibold">
+                  {formatKmPerKwh(last30.kmPerKwh!)}
+                </span>
+                <span className="text-xs font-medium">km/kWh</span>
+              </span>
+              <div className="flex h-11 items-end gap-1" aria-hidden="true">
+                {spark.map((i, n) => {
+                  const span = sparkMax - sparkMin || 1;
+                  const h = 8 + ((i.kWhPer100km - sparkMin) / span) * 36;
+                  return (
+                    <span
+                      key={i.startChargeId + i.endChargeId}
+                      className={`w-2.5 rounded-[3px] ${n === spark.length - 1 ? 'bg-accent-ink' : 'bg-accent-ink/25'}`}
+                      style={{ height: `${h}px` }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        ) : (
+          <p className="m-0 text-sm font-medium">
+            {loaded
+              ? 'Servono almeno due ricariche allo stesso livello negli ultimi 30 giorni per calcolare il consumo.'
+              : '…'}
+          </p>
+        )}
       </Card>
 
-      <Card tone="dashed" className="text-sm text-muted">
-        Consumi a parità di carica e costo al km arrivano con le statistiche (prossimo passo).
-      </Card>
+      <div className="grid grid-cols-2 gap-3">
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted">Costo al km</span>
+          <span className="font-display text-[26px] font-semibold tracking-tight">
+            {last30.costPerKmCents !== null ? formatEuroPerKm(last30.costPerKmCents) : '—'}
+          </span>
+          <span className="text-xs text-muted">media 30 giorni</span>
+        </Card>
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted">
+            Spesa {monthLabel(month).split(' ')[0]}
+          </span>
+          <span className="font-display text-[26px] font-semibold tracking-tight">
+            {formatEuro(monthSpend.cents)}
+          </span>
+          {monthSpend.provisional ? (
+            <span className="self-start rounded-full bg-surface2 px-2 py-0.5 text-[11px] font-semibold text-muted">
+              provvisoria
+            </span>
+          ) : (
+            <span className="text-xs text-muted">da bolletta</span>
+          )}
+        </Card>
+      </div>
+
+      {lastInterval && (
+        <Card className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="m-0 text-sm font-semibold">Ultimo intervallo</h2>
+            <span className="rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-accent-text">
+              {lastInterval.levelPct}% → {lastInterval.levelPct}%
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display text-xl font-semibold">
+                {formatKm(lastInterval.km)}
+              </span>
+              <span className="text-xs text-muted">km</span>
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display text-xl font-semibold">
+                {formatKWh(lastInterval.energyWh)}
+              </span>
+              <span className="text-xs text-muted">kWh</span>
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display text-xl font-semibold">
+                {formatKWh100(lastInterval.kWhPer100km)}
+              </span>
+              <span className="text-xs text-muted">kWh/100 km</span>
+            </span>
+          </div>
+          <span className="text-xs text-muted">
+            {formatShortDate(lastInterval.startAt)} → {formatShortDate(lastInterval.endAt)}
+          </span>
+        </Card>
+      )}
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
@@ -100,7 +214,7 @@ export function Home() {
             Vedi tutte
           </Link>
         </div>
-        {charges && recent.length === 0 ? (
+        {loaded && recent.length === 0 ? (
           <Card tone="dashed" className="text-sm text-muted">
             Nessuna ricarica ancora. Tocca + per registrare la prima.
           </Card>

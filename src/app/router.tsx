@@ -6,6 +6,7 @@ import { InArrivo } from '../ui/screens/InArrivo';
 import { ModificaRicarica } from '../ui/screens/ModificaRicarica';
 import { NuovaRicarica } from '../ui/screens/NuovaRicarica';
 import { Ricariche } from '../ui/screens/Ricariche';
+import { Statistiche } from '../ui/screens/Statistiche';
 
 const WITH_NAV = new Set(['/', '/ricariche', '/statistiche', '/grafici']);
 
@@ -19,10 +20,7 @@ export function AppRoutes() {
         <Route path="/ricariche" element={<Ricariche />} />
         <Route path="/ricariche/:id" element={<ModificaRicarica />} />
         <Route path="/impostazioni" element={<Impostazioni />} />
-        <Route
-          path="/statistiche"
-          element={<InArrivo title="Statistiche" story="User Story 2" />}
-        />
+        <Route path="/statistiche" element={<Statistiche />} />
         <Route path="/grafici" element={<InArrivo title="Grafici" story="User Story 5" />} />
         <Route
           path="/onboarding"

@@ -110,20 +110,20 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T040 [P] [US2] Creare il dataset di verifica calcolato a mano in `tests/fixtures/dataset-verifica.ts` (ricariche e valori attesi), inclusi tutti i casi di contracts/domain-api.md "Casi di verifica obbligatori"
-- [ ] T041 [P] [US2] Scrivere `tests/unit/intervals.test.ts`: 10.000 → 10.150 km a 65% con 22,5 kWh = 150 km, 6,67 km/kWh, 15,0 kWh/100 km; 65% → 100% → 65% con energia sommata e `includesOtherLevels`; livello sconosciuto che non chiude intervalli; km = 0 escluso; ricariche `history` ignorate (research R9)
-- [ ] T042 [P] [US2] Scrivere `tests/unit/stats.test.ts`: media come rapporto dei totali (non media delle medie), periodi 30 g / 90 g / anno / tutto / personalizzato, filtro "Tutti" come intervallo esteso senza doppio conteggio, spesa per canale e costo medio al kWh (FR-017, FR-019)
-- [ ] T043 [P] [US2] Scrivere `tests/unit/estimate.test.ts`: correzione 100% → 65% con capacità 75 kWh ed efficienza 0,90, margine calcolato come da research R9, stima nascosta se il margine supera il 10% (FR-018)
+- [X] T040 [P] [US2] Creare il dataset di verifica calcolato a mano in `tests/fixtures/dataset-verifica.ts` (ricariche e valori attesi), inclusi tutti i casi di contracts/domain-api.md "Casi di verifica obbligatori"
+- [X] T041 [P] [US2] Scrivere `tests/unit/intervals.test.ts`: 10.000 → 10.150 km a 65% con 22,5 kWh = 150 km, 6,67 km/kWh, 15,0 kWh/100 km; 65% → 100% → 65% con energia sommata e `includesOtherLevels`; livello sconosciuto che non chiude intervalli; km = 0 escluso; ricariche `history` ignorate (research R9)
+- [X] T042 [P] [US2] Scrivere `tests/unit/stats.test.ts`: media come rapporto dei totali (non media delle medie), periodi 30 g / 90 g / anno / tutto / personalizzato, filtro "Tutti" come intervallo esteso senza doppio conteggio, spesa per canale e costo medio al kWh (FR-017, FR-019)
+- [X] T043 [P] [US2] Scrivere `tests/unit/estimate.test.ts`: correzione 100% → 65% con capacità 75 kWh ed efficienza 0,90, margine calcolato come da research R9, stima nascosta se il margine supera il 10% (FR-018)
 
 ### Implementation for User Story 2
 
-- [ ] T044 [US2] Implementare `buildIntervals` in `src/domain/intervals.ts` secondo research R9 e data-model.md `ConsumptionInterval` (escludere data-model.md `Charge.kind` = `history`; data-model.md `Charge.levelPct` = `null` conta solo per l'energia)
-- [ ] T045 [US2] Implementare `periodStats` in `src/domain/stats.ts` secondo data-model.md `PeriodStats`
-- [ ] T046 [US2] Implementare `estimateBetween` in `src/domain/estimate.ts` usando data-model.md `Settings.batteryUsableWh` e `Settings.chargeEfficiency`
-- [ ] T047 [US2] Creare l'hook `src/ui/hooks/useStats.ts` (ricariche, prezzi e impostazioni da `useLiveQuery`, calcolo memoizzato di intervalli e statistiche)
-- [ ] T048 [US2] Creare `src/ui/screens/Statistiche.tsx` secondo il mockup: periodo segmentato con in più "Personalizzato" (selettore di date da/a, FR-017), filtro di livello, tre KPI, riga dei totali, elenco degli intervalli con "1 ric. al 100%", stima con etichetta "stima ±X%", sezione "Spesa per canale" con totale e costo medio al kWh di ciascun canale nel periodo (FR-019), messaggio "servono più dati" sotto due ricariche allo stesso livello
-- [ ] T049 [US2] Completare `src/ui/screens/Home.tsx` con la card del consumo degli ultimi 30 giorni (con variazione sul mese precedente e mini-istogramma degli ultimi 12 intervalli), costo al km, spesa del mese con "provvisoria" e ultimo intervallo
-- [ ] T050 [US2] Scrivere `tests/unit/perf.test.ts`: intervalli e statistiche su 2.000 ricariche generate in meno di 100 ms (plan.md, Performance Goals)
+- [X] T044 [US2] Implementare `buildIntervals` in `src/domain/intervals.ts` secondo research R9 e data-model.md `ConsumptionInterval` (escludere data-model.md `Charge.kind` = `history`; data-model.md `Charge.levelPct` = `null` conta solo per l'energia)
+- [X] T045 [US2] Implementare `periodStats` in `src/domain/stats.ts` secondo data-model.md `PeriodStats`
+- [X] T046 [US2] Implementare `estimateBetween` in `src/domain/estimate.ts` usando data-model.md `Settings.batteryUsableWh` e `Settings.chargeEfficiency`
+- [X] T047 [US2] Creare l'hook `src/ui/hooks/useStats.ts` (ricariche, prezzi e impostazioni da `useLiveQuery`, calcolo memoizzato di intervalli e statistiche)
+- [X] T048 [US2] Creare `src/ui/screens/Statistiche.tsx` secondo il mockup: periodo segmentato con in più "Personalizzato" (selettore di date da/a, FR-017), filtro di livello, tre KPI, riga dei totali, elenco degli intervalli con "1 ric. al 100%", stima con etichetta "stima ±X%", sezione "Spesa per canale" con totale e costo medio al kWh di ciascun canale nel periodo (FR-019), messaggio "servono più dati" sotto due ricariche allo stesso livello
+- [X] T049 [US2] Completare `src/ui/screens/Home.tsx` con la card del consumo degli ultimi 30 giorni (con variazione sul mese precedente e mini-istogramma degli ultimi 12 intervalli), costo al km, spesa del mese con "provvisoria" e ultimo intervallo
+- [X] T050 [US2] Scrivere `tests/unit/perf.test.ts`: intervalli e statistiche su 2.000 ricariche generate in meno di 100 ms (plan.md, Performance Goals)
 
 **Checkpoint**: US1 e US2 funzionano insieme; l'app risponde alla domanda principale del brief
 

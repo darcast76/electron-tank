@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { installFakeGoogle } from './support/gisStub';
+import { addCharge } from './support/actions';
 
 /** User Story 1 (quickstart.md V2, V3): registrazione con replica sul foglio, anche offline. */
 
@@ -7,27 +8,6 @@ async function linkGoogle(page: Page) {
   await page.goto('/#/impostazioni');
   await page.getByRole('button', { name: 'Collega Google' }).click();
   await expect(page.getByRole('status')).toContainText('creati');
-}
-
-async function addCharge(
-  page: Page,
-  opts: {
-    odometer: string;
-    kwh: string;
-    channel: 'Casa' | 'Supercharger' | 'Electroverse';
-    level?: string;
-    cost?: string;
-  },
-) {
-  await page.getByRole('link', { name: 'Nuova ricarica' }).click();
-  await expect(page.getByRole('heading', { name: 'Nuova ricarica' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Odometro' }).fill(opts.odometer);
-  await page.getByRole('textbox', { name: 'Energia caricata' }).fill(opts.kwh);
-  await page.getByRole('button', { name: opts.channel }).click();
-  if (opts.level) await page.getByRole('button', { name: opts.level, exact: true }).click();
-  if (opts.cost) await page.getByRole('textbox', { name: 'Costo totale' }).fill(opts.cost);
-  await page.getByRole('button', { name: 'Salva ricarica' }).click();
-  await expect(page.getByRole('heading', { name: 'Model 3' })).toBeVisible();
 }
 
 test('tre ricariche di canali diversi arrivano nel foglio con i valori giusti', async ({

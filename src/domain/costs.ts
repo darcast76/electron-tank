@@ -47,3 +47,10 @@ export function chargeCost(
   const cents = charge.costCents ?? 0;
   return { cents, priceE4: costPerKwhE4(cents, charge.energyWh), provisional: false };
 }
+
+/** Ciò che serve per calcolare il costo di qualsiasi ricarica. */
+export interface CostContext {
+  channels: Channel[];
+  homePrices: HomePrice[];
+  defaultHomePriceE4: number;
+}
