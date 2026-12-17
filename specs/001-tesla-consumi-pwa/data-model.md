@@ -78,7 +78,8 @@ periodo (FR-011).
 
 `batteryUsableWh` (default 75000, Model 3 Long Range 2026), `chargeEfficiency` (default 0,90), `defaultLevelPct` (65),
 `defaultHomePriceE4`, `anomalyThresholdPct` (15), `theme` (`system`|`light`|`dark`),
-`channels: Channel[]`, `google: { folderId, spreadsheetId, sheetIds, linkedAt } | null`.
+`channels: Channel[]`, `google: { folderId, spreadsheetId, sheetIds, linkedAt } | null`,
+`updatedAt`.
 Nessun token salvato (solo in memoria, R5).
 
 ### OutboxEntry (`outbox`) — Coda di sincronizzazione
@@ -90,6 +91,7 @@ Nessun token salvato (solo in memoria, R5).
 | `entityId` | string | |
 | `op` | `'upsert'` \| `'delete'` | una `delete` sostituisce un `upsert` precedente; un `upsert` dopo una `delete` non è possibile (ID immutabili) |
 | `enqueuedAt` | string ISO | ordine di invio |
+| `revision` | int | cresce a ogni nuovo accodamento della stessa entità; la conferma rimuove la voce solo se `revision` non è cambiata durante l'invio |
 | `attempts` | int | incrementato a ogni errore |
 | `lastError` | string \| null | mostrato nel dettaglio dello stato di sync |
 
