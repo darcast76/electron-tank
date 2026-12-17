@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { findChannel } from './channels';
 import type { Charge, ChargeDraft, Settings } from './types';
-import { formatKWh, formatKm } from './units';
+import { formatKWh, formatKm, toLocalDateValue } from './units';
 
 /**
  * Validazione di una ricarica (FR-006, research R14) con i vincoli di data-model.md
@@ -43,6 +43,8 @@ export function validateCharge(
   settings: Settings,
   now: Date,
   selfId?: string,
+  /** Data del punto zero (data-model.md Baseline.date): le ricariche storiche la precedono. */
+  baselineDate?: string | null,
 ): ValidationResult {
   const errors: FieldIssue[] = [];
   const warnings: FieldIssue[] = [];
@@ -53,6 +55,8 @@ export function validateCharge(
   const t = Date.parse(draft.at);
   if (Number.isNaN(t)) err('at', 'Data e ora non valide.');
   else if (t > now.getTime() + FUTURE_TOLERANCE_MS) err('at', 'La data non può essere nel futuro.');
+  else if (draft.kind === 'history' && baselineDate && toLocalDateValue(new Date(t)) > baselineDate)
+    err('at', `Le ricariche storiche devono precedere il punto zero (${baselineDate}).`);
 
   // Charge.odometerKm
   if (draft.kind === 'history') {

@@ -1,4 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
+import { db } from '../../data/db';
+import { baselineStats } from '../../domain/baseline';
 import { findChannel } from '../../domain/channels';
 import { availableLevels, periodRange } from '../../domain/stats';
 import type { ConsumptionInterval, Period, PeriodKind } from '../../domain/types';
@@ -62,6 +65,8 @@ function IntervalRow({
 /** Statistiche di consumo a parità di carica (US2, mockup "Statistiche"). */
 export function Statistiche() {
   const { loaded, charges, settings, intervals, statsFor } = useStats();
+  const baseline = useLiveQuery(() => db.baseline.get('baseline'), []);
+  const historic = baseline ? baselineStats(baseline) : null;
   const [kind, setKind] = useState<PeriodKind>('90d');
   const now = useMemo(() => new Date(), []);
   const [from, setFrom] = useState(() => toLocalDateValue(new Date(now.getTime() - 30 * DAY)));
@@ -211,6 +216,27 @@ export function Statistiche() {
             percorsi in mezzo.
           </Card>
         )
+      )}
+
+      {baseline && historic && historic.totalWh > 0 && (
+        <Card
+          tone="dashed"
+          className="flex items-center justify-between gap-3 rounded-[20px] px-3.5 py-3"
+        >
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[13px] font-semibold">Storico dal punto zero</span>
+            <span className="text-xs text-muted">
+              {formatKm(baseline.odometerKm)} km · {formatKWh(historic.totalWh)} kWh · dato
+              aggregato
+            </span>
+          </span>
+          <span className="flex flex-col items-end gap-0.5">
+            <span className="font-display text-lg font-semibold">
+              {formatKWh100(historic.kWhPer100km)}
+            </span>
+            <span className="text-[11px] text-muted">kWh/100 km</span>
+          </span>
+        </Card>
       )}
 
       {spend.length > 0 && (

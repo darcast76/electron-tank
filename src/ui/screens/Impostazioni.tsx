@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { connectGoogle } from '../../app/services';
 import { isGoogleConfigured } from '../../app/env';
 import { SettingsValidationError, updateSettings } from '../../data/settings';
@@ -161,6 +162,27 @@ export function Impostazioni() {
             {linkMessage}
           </p>
         )}
+      </Card>
+
+      <Card className="flex flex-col gap-3">
+        <h2 className="m-0 text-sm font-bold">Storico e punto zero</h2>
+        <p className="m-0 text-sm text-muted">
+          Ricariche precedenti al punto zero (senza odometro) e totali dall'acquisto.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            to="/import/storico"
+            className="flex h-11 items-center justify-center rounded-[14px] border border-border bg-surface text-sm font-semibold"
+          >
+            Importa storico
+          </Link>
+          <Link
+            to="/onboarding"
+            className="flex h-11 items-center justify-center rounded-[14px] border border-border bg-surface text-sm font-semibold"
+          >
+            Punto zero
+          </Link>
+        </div>
       </Card>
 
       <Card className="flex flex-col gap-3">

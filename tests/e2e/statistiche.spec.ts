@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addCharge } from './support/actions';
+import { addCharge, openSkippingOnboarding } from './support/actions';
 import { installFakeGoogle } from './support/gisStub';
 
 /** User Story 2 (quickstart.md V5): consumi a parità di carica, esempio della spec. */
@@ -7,7 +7,7 @@ test('due ricariche al 65%: 150 km e 22,5 kWh → 15,0 kWh/100 km e 6,67 km/kWh'
   page,
 }) => {
   await installFakeGoogle(page);
-  await page.goto('/');
+  await openSkippingOnboarding(page);
   await expect(page.getByText('Servono almeno due ricariche')).toBeVisible();
 
   await addCharge(page, { odometer: '10000', kwh: '20', channel: 'Casa' });

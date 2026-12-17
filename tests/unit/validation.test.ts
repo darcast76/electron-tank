@@ -166,4 +166,19 @@ describe('validazione di una ricarica (FR-006, data-model.md Charge)', () => {
       'odometerKm',
     ]);
   });
+
+  it('ricarica storica dopo il punto zero rifiutata', () => {
+    const h = draft({
+      kind: 'history',
+      odometerKm: null,
+      levelPct: null,
+      channelId: 'supercharger',
+      costCents: 1760,
+      at: '2026-12-10T10:00:00+01:00',
+    });
+    expect(
+      validateCharge(h, [], settings, NOW, undefined, '2026-12-01').errors.map((e) => e.field),
+    ).toEqual(['at']);
+    expect(validateCharge(h, [], settings, NOW, undefined, '2026-12-10').errors).toEqual([]);
+  });
 });

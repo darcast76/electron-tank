@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { installFakeGoogle } from './support/gisStub';
-import { addCharge } from './support/actions';
+import { addCharge, openSkippingOnboarding } from './support/actions';
 
 /** User Story 1 (quickstart.md V2, V3): registrazione con replica sul foglio, anche offline. */
 
@@ -15,7 +15,7 @@ test('tre ricariche di canali diversi arrivano nel foglio con i valori giusti', 
 }) => {
   const fake = await installFakeGoogle(page);
   await linkGoogle(page);
-  await page.getByRole('link', { name: 'Indietro' }).click();
+  await page.goto('/');
 
   await addCharge(page, { odometer: '12700', kwh: '18,4', channel: 'Casa' });
   await addCharge(page, {
@@ -49,7 +49,7 @@ test('tre ricariche di canali diversi arrivano nel foglio con i valori giusti', 
 
 test('odometro inferiore al precedente viene rifiutato', async ({ page }) => {
   await installFakeGoogle(page);
-  await page.goto('/');
+  await openSkippingOnboarding(page);
   await addCharge(page, { odometer: '12700', kwh: '18', channel: 'Casa' });
   await page.getByRole('link', { name: 'Nuova ricarica' }).click();
   await page.getByRole('textbox', { name: 'Odometro' }).fill('12600');

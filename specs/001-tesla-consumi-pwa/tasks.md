@@ -137,20 +137,20 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T051 [P] [US3] Scrivere `tests/unit/baseline.test.ts`: 12.600 km e 2.050 kWh → 6,15 km/kWh e 16,3 kWh/100 km; precompilazione dei kWh e della spesa per canale dalla somma delle ricariche storiche (FR-010, FR-011)
-- [ ] T052 [P] [US3] Scrivere `tests/unit/history.test.ts` con la fixture anonima `tests/fixtures/storico/esempio.csv`: 8 ricariche, 173.560 Wh, 9.502 centesimi; reimport = 0 nuove; costo mancante per canale variabile e data successiva al punto zero rifiutati (contracts/storico-csv.md, "Casi di test")
-- [ ] T053 [P] [US3] Scrivere `tests/integration/restore.test.ts`: DB vuoto → import completo senza voci di coda; DB non vuoto → unione per `id` con vittoria di `aggiornato_il` più recente; righe non valide elencate e saltate (contracts/sync-protocol.md, "Ripristino")
+- [X] T051 [P] [US3] Scrivere `tests/unit/baseline.test.ts`: 12.600 km e 2.050 kWh → 6,15 km/kWh e 16,3 kWh/100 km; precompilazione dei kWh e della spesa per canale dalla somma delle ricariche storiche (FR-010, FR-011)
+- [X] T052 [P] [US3] Scrivere `tests/unit/history.test.ts` con la fixture anonima `tests/fixtures/storico/esempio.csv`: 8 ricariche, 173.560 Wh, 9.502 centesimi; reimport = 0 nuove; costo mancante per canale variabile e data successiva al punto zero rifiutati (contracts/storico-csv.md, "Casi di test")
+- [X] T053 [P] [US3] Scrivere `tests/integration/restore.test.ts`: DB vuoto → import completo senza voci di coda; DB non vuoto → unione per `id` con vittoria di `aggiornato_il` più recente; righe non valide elencate e saltate (contracts/sync-protocol.md, "Ripristino")
 
 ### Implementation for User Story 3
 
-- [ ] T054 [P] [US3] Implementare `src/domain/baseline.ts` (`baselineStats` e precompilazione dallo storico) con i vincoli di data-model.md `Baseline.date`, `Baseline.odometerKm`, `Baseline.energyByChannelWh`, `Baseline.offChannelWh`, `Baseline.totalCostCents`
-- [ ] T055 [P] [US3] Implementare `parseHistoryRows` in `src/domain/history.ts` secondo contracts/storico-csv.md, producendo bozze con data-model.md `Charge.kind` = `history`, `Charge.odometerKm` = `null`, `Charge.levelPct` = `null`, `Charge.energySource` = `import` e chiave di idempotenza (`Charge.at`, `Charge.channelId`, `Charge.energyWh`)
-- [ ] T056 [US3] Implementare il ripristino in `src/sync/restore.ts` (lettura delle quattro schede, validazione Zod delle righe, unione) e collegarlo a `src/sync/link.ts` quando il foglio esiste già
-- [ ] T057 [US3] Aggiungere a `src/data/repositories.ts` il salvataggio del punto zero (record unico data-model.md `Baseline.id`) e l'import transazionale delle ricariche storiche con accodamento in `outbox`
-- [ ] T058 [US3] Creare `src/ui/screens/Onboarding.tsx` secondo il mockup: passo 1 collegamento Google, passo 2 cartella e foglio creati o ritrovati (ripristino), passo 3 punto zero con campi precompilati dallo storico e anteprima del consumo storico; reindirizzamento al primo avvio da `src/app/router.tsx`
-- [ ] T059 [US3] Creare `src/ui/screens/ImportStorico.tsx` (scelta del file, anteprima con valide, non valide, già importate e totali per canale, conferma) e la modalità "storico" di `src/ui/screens/NuovaRicarica.tsx` per le ricariche Supercharger passate (senza odometro né livello, data ≤ punto zero)
-- [ ] T060 [US3] Mostrare in `src/ui/screens/Statistiche.tsx` la card "Storico dal punto zero" (km, kWh, "dato aggregato", kWh/100 km) e in `src/ui/screens/Ricariche.tsx` le ricariche storiche con badge "storico"
-- [ ] T061 [US3] Scrivere `tests/e2e/primo-avvio.spec.ts`: configurazione completa con import di `tests/fixtures/storico/esempio.csv` e punto zero; cancellazione dei dati del sito e ripristino (quickstart.md V1, V9; SC-004)
+- [X] T054 [P] [US3] Implementare `src/domain/baseline.ts` (`baselineStats` e precompilazione dallo storico) con i vincoli di data-model.md `Baseline.date`, `Baseline.odometerKm`, `Baseline.energyByChannelWh`, `Baseline.offChannelWh`, `Baseline.totalCostCents`
+- [X] T055 [P] [US3] Implementare `parseHistoryRows` in `src/domain/history.ts` secondo contracts/storico-csv.md, producendo bozze con data-model.md `Charge.kind` = `history`, `Charge.odometerKm` = `null`, `Charge.levelPct` = `null`, `Charge.energySource` = `import` e chiave di idempotenza (`Charge.at`, `Charge.channelId`, `Charge.energyWh`)
+- [X] T056 [US3] Implementare il ripristino in `src/sync/restore.ts` (lettura delle quattro schede, validazione Zod delle righe, unione) e collegarlo a `src/sync/link.ts` quando il foglio esiste già
+- [X] T057 [US3] Aggiungere a `src/data/repositories.ts` il salvataggio del punto zero (record unico data-model.md `Baseline.id`) e l'import transazionale delle ricariche storiche con accodamento in `outbox`
+- [X] T058 [US3] Creare `src/ui/screens/Onboarding.tsx` secondo il mockup: passo 1 collegamento Google, passo 2 cartella e foglio creati o ritrovati (ripristino), passo 3 punto zero con campi precompilati dallo storico e anteprima del consumo storico; reindirizzamento al primo avvio da `src/app/router.tsx`
+- [X] T059 [US3] Creare `src/ui/screens/ImportStorico.tsx` (scelta del file, anteprima con valide, non valide, già importate e totali per canale, conferma) e la modalità "storico" di `src/ui/screens/NuovaRicarica.tsx` per le ricariche Supercharger passate (senza odometro né livello, data ≤ punto zero)
+- [X] T060 [US3] Mostrare in `src/ui/screens/Statistiche.tsx` la card "Storico dal punto zero" (km, kWh, "dato aggregato", kWh/100 km) e in `src/ui/screens/Ricariche.tsx` le ricariche storiche con badge "storico"
+- [X] T061 [US3] Scrivere `tests/e2e/primo-avvio.spec.ts`: configurazione completa con import di `tests/fixtures/storico/esempio.csv` e punto zero; cancellazione dei dati del sito e ripristino (quickstart.md V1, V9; SC-004)
 
 **Checkpoint**: installazione nuova o ripristinata in meno di 2 minuti
 

@@ -21,3 +21,11 @@ export async function addCharge(
   await page.getByRole('button', { name: 'Salva ricarica' }).click();
   await expect(page.getByRole('heading', { name: 'Model 3' })).toBeVisible();
 }
+
+/** Apre l'app e salta la configurazione iniziale (primo avvio con DB vuoto). */
+export async function openSkippingOnboarding(page: Page) {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Configurazione' })).toBeVisible();
+  await page.getByRole('button', { name: 'Salta per ora' }).click();
+  await expect(page.getByRole('heading', { name: 'Model 3' })).toBeVisible();
+}

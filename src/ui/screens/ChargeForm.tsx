@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { resolveHomePrice } from '../../domain/costs';
 import { findChannel } from '../../domain/channels';
-import type { Charge, ChargeDraft } from '../../domain/types';
+import type { Charge, ChargeDraft, ChargeKind } from '../../domain/types';
 import {
   costPerKwhE4,
   formatEuro,
@@ -35,9 +35,12 @@ const fmtInput = (n: number, digits: number) =>
 export function ChargeForm({
   initial,
   onSaved,
+  kind: newKind = 'live',
 }: {
   initial?: Charge;
   onSaved: (c: Charge) => void;
+  /** Per una nuova ricarica: `history` = storica, senza odometro né livello (FR-024). */
+  kind?: ChargeKind;
 }) {
   const settings = useSettings();
   const prices = useHomePrices();
@@ -65,7 +68,7 @@ export function ChargeForm({
   const [warnings, setWarnings] = useState<FieldIssue[] | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const kind = initial?.kind ?? 'live';
+  const kind = initial?.kind ?? newKind;
   const channel = findChannel(settings.channels, channelId);
   const atIso = fromLocalInputValue(at);
   const energyWh = (() => {

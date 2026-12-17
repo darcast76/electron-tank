@@ -9,11 +9,14 @@ import type { TokenProvider } from './googleAuth';
 import type { HttpClient } from './http';
 import { headersFor, SHEET_NAMES } from './sheetMapping';
 import { columnLetter, createSheetsApi, type SheetsApi } from './sheetsApi';
+import { restoreFromSheet, type RestoreResult } from './restore';
 
 export interface LinkResult {
   /** true se cartella e foglio sono stati creati ora, false se ritrovati. */
   created: boolean;
   link: GoogleLink;
+  /** Dati letti dal foglio esistente (ripristino su nuovo dispositivo). */
+  restored?: RestoreResult;
 }
 
 /**
@@ -42,8 +45,17 @@ export async function linkGoogle(deps: {
     created = true;
   }
 
+  // Cosa esiste in locale PRIMA del ripristino: solo questo va (ri)scritto sul foglio.
+  const local = {
+    charges: await db.charges.toCollection().primaryKeys(),
+    homePrices: await db.homePrices.toCollection().primaryKeys(),
+    baseline: (await db.baseline.get('baseline')) !== undefined,
+    settings: (await db.settings.get('settings')) !== undefined,
+  };
+
   const sheets = createSheetsApi(deps.http, spreadsheetId);
   const sheetIds = await ensureTabs(sheets, settings.channels);
+  const restored = existing ? await restoreFromSheet(deps.http, spreadsheetId, now()) : undefined;
   const link: GoogleLink = {
     folderId: folder?.id ?? '',
     spreadsheetId,
@@ -52,16 +64,17 @@ export async function linkGoogle(deps: {
   };
   await setGoogleLink(link);
 
-  // Tutto ciò che esiste in locale va (ri)scritto: l'upsert per id evita duplicati.
-  await db.transaction('rw', [db.charges, db.homePrices, db.baseline, db.outbox], async () => {
+  // I dati locali preesistenti vanno (ri)scritti (l'upsert per id evita duplicati); quelli appena
+  // letti dal foglio no (contracts/sync-protocol.md, "Ripristino", punto 4).
+  await db.transaction('rw', [db.outbox], async () => {
     const t = now();
-    for (const c of await db.charges.toArray()) await enqueue('charge', c.id, 'upsert', t);
-    for (const p of await db.homePrices.toArray()) await enqueue('homePrice', p.month, 'upsert', t);
-    if (await db.baseline.get('baseline')) await enqueue('baseline', 'baseline', 'upsert', t);
-    await enqueue('settings', 'settings', 'upsert', t);
+    for (const id of local.charges) await enqueue('charge', id, 'upsert', t);
+    for (const m of local.homePrices) await enqueue('homePrice', m, 'upsert', t);
+    if (local.baseline) await enqueue('baseline', 'baseline', 'upsert', t);
+    if (created || local.settings) await enqueue('settings', 'settings', 'upsert', t);
   });
   notifyLocalChange();
-  return { created, link };
+  return { created, link, ...(restored ? { restored } : {}) };
 }
 
 /** Crea le schede mancanti (rinomina il foglio vuoto iniziale), blocca la riga 1, scrive le intestazioni. */
