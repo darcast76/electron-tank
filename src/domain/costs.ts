@@ -54,3 +54,53 @@ export interface CostContext {
   homePrices: HomePrice[];
   defaultHomePriceE4: number;
 }
+
+/** Vincoli di data-model.md HomePrice.month (YYYY-MM) e HomePrice.priceE4 (intero, 0 < p < 2 €/kWh). */
+export function validateHomePrice(month: string, priceE4: number): string[] {
+  const errors: string[] = [];
+  const m = /^(\d{4})-(\d{2})$/.exec(month);
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) errors.push('Mese non valido.');
+  if (!Number.isInteger(priceE4) || priceE4 <= 0 || priceE4 >= 20000)
+    errors.push('Il prezzo deve essere maggiore di 0 e minore di 2 €/kWh.');
+  return errors;
+}
+
+/** Riepilogo delle ricariche di casa di un mese con i prezzi indicati (anteprima della rettifica). */
+export function homeMonthSummary(
+  charges: Charge[],
+  month: string,
+  prices: HomePrice[],
+  ctx: CostContext,
+): { count: number; energyWh: number; cents: number; priceE4: number; provisional: boolean } {
+  const resolved = resolveHomePrice(month, prices, ctx.defaultHomePriceE4);
+  let count = 0;
+  let energyWh = 0;
+  let cents = 0;
+  for (const c of charges) {
+    const ch = ctx.channels.find((x) => x.id === c.channelId);
+    if (ch?.priceType !== 'home' || localMonthOf(c.at) !== month) continue;
+    count += 1;
+    energyWh += c.energyWh;
+    cents += chargeCost(c, ch, prices, ctx.defaultHomePriceE4).cents;
+  }
+  return { count, energyWh, cents, ...resolved };
+}
+
+/**
+ * Mesi il cui costo di casa cambia se si imposta il prezzo del mese M: M stesso e i mesi successivi
+ * che non hanno un prezzo proprio (usano l'ultimo precedente come provvisorio), fino al primo che ce l'ha.
+ */
+export function monthsAffectedByPrice(
+  month: string,
+  months: string[],
+  prices: HomePrice[],
+): string[] {
+  const own = new Set(prices.map((p) => p.month));
+  const out: string[] = [];
+  for (const m of [...new Set(months)].filter((x) => x >= month).sort()) {
+    if (m !== month && own.has(m)) break;
+    out.push(m);
+  }
+  if (!out.includes(month)) out.unshift(month);
+  return out;
+}

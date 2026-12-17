@@ -164,13 +164,13 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T062 [P] [US4] Scrivere `tests/unit/rettifica.test.ts`: 10 ricariche Casa di novembre ricalcolate da 0,25 a 0,28 €/kWh; dicembre propone 0,28 come provvisorio; seconda rettifica dello stesso mese (FR-009)
-- [ ] T063 [P] [US4] Scrivere `tests/integration/rettifica.test.ts`: la rettifica accoda l'upsert di tutte le ricariche Casa del mese e della riga di `PrezziCasa`; le colonne Costo, Prezzo e Costo provvisorio del foglio simulato si aggiornano
+- [X] T062 [P] [US4] Scrivere `tests/unit/rettifica.test.ts`: 10 ricariche Casa di novembre ricalcolate da 0,25 a 0,28 €/kWh; dicembre propone 0,28 come provvisorio; seconda rettifica dello stesso mese (FR-009)
+- [X] T063 [P] [US4] Scrivere `tests/integration/rettifica.test.ts`: la rettifica accoda l'upsert di tutte le ricariche Casa del mese e della riga di `PrezziCasa`; le colonne Costo, Prezzo e Costo provvisorio del foglio simulato si aggiornano
 
 ### Implementation for User Story 4
 
-- [ ] T064 [US4] Aggiungere `setHomePrice` a `src/data/repositories.ts` con i vincoli di data-model.md `HomePrice.month`, `HomePrice.priceE4` e le transizioni di data-model.md `HomePrice.status`, accodando nella stessa transazione le ricariche Casa del mese
-- [ ] T065 [US4] Creare `src/ui/components/RettificaPrezzo.tsx` (prezzo da bolletta in €/kWh con 4 decimali, anteprima della differenza di spesa del mese) e collegarlo al banner "Prezzo casa: provvisorio · Rettifica" di `src/ui/screens/Ricariche.tsx` e alla riga "Prezzo casa da bolletta" dei mesi rettificati
+- [X] T064 [US4] Aggiungere `setHomePrice` a `src/data/repositories.ts` con i vincoli di data-model.md `HomePrice.month`, `HomePrice.priceE4` e le transizioni di data-model.md `HomePrice.status`, accodando nella stessa transazione le ricariche Casa del mese
+- [X] T065 [US4] Creare `src/ui/components/RettificaPrezzo.tsx` (prezzo da bolletta in €/kWh con 4 decimali, anteprima della differenza di spesa del mese) e collegarlo al banner "Prezzo casa: provvisorio · Rettifica" di `src/ui/screens/Ricariche.tsx` e alla riga "Prezzo casa da bolletta" dei mesi rettificati
 
 **Checkpoint**: spesa accurata mese per mese
 
