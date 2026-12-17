@@ -21,8 +21,11 @@ import { HistoryImport } from '../components/HistoryImport';
 import { BoltIcon, CheckIcon } from '../components/icons';
 import { useStats } from '../hooks/useStats';
 
-const field =
-  'w-full min-w-0 rounded-[14px] border-0 bg-surface2 px-3 pb-2 pt-6 font-display text-lg font-semibold text-text outline-none';
+const fieldBase =
+  'w-full min-w-0 rounded-[14px] border-0 bg-surface2 px-3 pb-2 pt-6 font-display font-semibold text-text outline-none';
+const field = `${fieldBase} text-lg`;
+// La data (con l'icona del calendario) non sta a 18 px in mezza colonna sul telefono.
+const dateField = `${fieldBase} h-[60px] text-sm`;
 
 // Valori per i campi senza separatore delle migliaia: "1.420" verrebbe letto come 1,42.
 const plain = (v: number, digits: number) =>
@@ -231,7 +234,7 @@ export function Onboarding() {
               </span>
               <input
                 type="date"
-                className={field}
+                className={dateField}
                 value={current.date}
                 onChange={(e) => set({ date: e.target.value })}
               />
