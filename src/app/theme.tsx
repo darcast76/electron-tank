@@ -1,7 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useSettings } from '../ui/hooks/useData';
 
 const THEME_COLORS = { light: '#F3F4EF', dark: '#0A0C0A' } as const;
+
+const DarkContext = createContext(false);
+
+/** true se è attivo il tema scuro (risolto da Settings.theme e dal sistema). */
+export const useIsDark = () => useContext(DarkContext);
 
 function useSystemDark(): boolean {
   const query = '(prefers-color-scheme: dark)';
@@ -31,5 +36,5 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     });
   }, [dark]);
 
-  return <>{children}</>;
+  return <DarkContext.Provider value={dark}>{children}</DarkContext.Provider>;
 }

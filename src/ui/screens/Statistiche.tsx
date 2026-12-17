@@ -17,6 +17,7 @@ import {
   formatShortDate,
   toLocalDateValue,
 } from '../../domain/units';
+import { AnomalyBadge } from '../components/AnomalyBadge';
 import { Card } from '../components/Card';
 import { Chip } from '../components/Chip';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -54,8 +55,11 @@ function IntervalRow({
           {formatKm(i.km)} km · {formatKWh(i.energyWh)} kWh{extra}
         </span>
       </div>
+      {i.anomaly && <AnomalyBadge anomaly={i.anomaly} />}
       <div className="flex w-[78px] shrink-0 flex-col items-end gap-0.5">
-        <span className="font-display text-lg font-semibold">{formatKWh100(i.kWhPer100km)}</span>
+        <span className={`font-display text-lg font-semibold ${i.anomaly ? 'text-danger' : ''}`}>
+          {formatKWh100(i.kWhPer100km)}
+        </span>
         <span className="text-[11px] text-muted">kWh/100 km</span>
       </div>
     </div>

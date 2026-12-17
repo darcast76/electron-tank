@@ -184,16 +184,16 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T066 [P] [US5] Scrivere `tests/unit/seasons.test.ts`: attribuzione dell'intervallo al mese della ricarica finale, costo al km mensile, dicembre nell'inverno dell'anno successivo, serie mensili con spesa per canale incluse le ricariche storiche (research R9, FR-020)
-- [ ] T067 [P] [US5] Scrivere `tests/unit/anomalies.test.ts`: riferimento dello stesso mese dell'anno prima con almeno 300 km, ripiego sui 90 giorni, nessun giudizio senza dati, +20% evidenziato e +10% no con soglia 15% (FR-021)
+- [X] T066 [P] [US5] Scrivere `tests/unit/seasons.test.ts`: attribuzione dell'intervallo al mese della ricarica finale, costo al km mensile, dicembre nell'inverno dell'anno successivo, serie mensili con spesa per canale incluse le ricariche storiche (research R9, FR-020)
+- [X] T067 [P] [US5] Scrivere `tests/unit/anomalies.test.ts`: riferimento dello stesso mese dell'anno prima con almeno 300 km, ripiego sui 90 giorni, nessun giudizio senza dati, +20% evidenziato e +10% no con soglia 15% (FR-021)
 
 ### Implementation for User Story 5
 
-- [ ] T068 [P] [US5] Implementare `src/domain/seasons.ts` (`seasonOf`, `monthlySeries`, `seasonalSeries`) secondo data-model.md `MonthlySeries` e `SeasonalSeries`
-- [ ] T069 [P] [US5] Implementare `markAnomalies` in `src/domain/anomalies.ts` con la soglia di data-model.md `Settings.anomalyThresholdPct`
-- [ ] T070 [US5] Creare `src/ui/charts/chartTheme.ts` (registrazione dei soli controller line e bar di Chart.js, colori dai token del tema corrente, aggiornamento al cambio di tema) (research R12)
-- [ ] T071 [US5] Creare `src/ui/screens/Grafici.tsx` secondo il mockup: consumo mensile anno corrente vs precedente, barre per stagione con il valore dell'anno prima, spesa mensile impilata per canale con legenda; in più (FR-020, non nei mockup) il grafico di kWh/100 km per singolo intervallo nel tempo con gli anomali evidenziati e il grafico del costo al km mensile; testo alternativo per ogni grafico
-- [ ] T072 [US5] Mostrare il badge di anomalia (+X%) e il valore evidenziato negli intervalli di `src/ui/screens/Statistiche.tsx` e nell'ultimo intervallo di `src/ui/screens/Home.tsx`
+- [X] T068 [P] [US5] Implementare `src/domain/seasons.ts` (`seasonOf`, `monthlySeries`, `seasonalSeries`) secondo data-model.md `MonthlySeries` e `SeasonalSeries`
+- [X] T069 [P] [US5] Implementare `markAnomalies` in `src/domain/anomalies.ts` con la soglia di data-model.md `Settings.anomalyThresholdPct`
+- [X] T070 [US5] Creare `src/ui/charts/chartTheme.ts` (registrazione dei soli controller line e bar di Chart.js, colori dai token del tema corrente, aggiornamento al cambio di tema) (research R12)
+- [X] T071 [US5] Creare `src/ui/screens/Grafici.tsx` secondo il mockup: consumo mensile anno corrente vs precedente, barre per stagione con il valore dell'anno prima, spesa mensile impilata per canale con legenda; in più (FR-020, non nei mockup) il grafico di kWh/100 km per singolo intervallo nel tempo con gli anomali evidenziati e il grafico del costo al km mensile; testo alternativo per ogni grafico
+- [X] T072 [US5] Mostrare il badge di anomalia (+X%) e il valore evidenziato negli intervalli di `src/ui/screens/Statistiche.tsx` e nell'ultimo intervallo di `src/ui/screens/Home.tsx`
 
 **Checkpoint**: monitoraggio nel tempo completo
 

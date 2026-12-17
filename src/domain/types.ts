@@ -174,6 +174,9 @@ export interface MonthPoint {
   kWhPer100km: number | null;
   km: number;
   energyWh: number;
+  /** Costo degli intervalli del mese (per il costo al km). */
+  costCents: number;
+  costPerKmCents: number | null;
   spendByChannel: Record<string, number>;
 }
 

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { CostContext } from '../../domain/costs';
 import { buildIntervals } from '../../domain/intervals';
+import { markAnomalies } from '../../domain/anomalies';
 import { periodStats } from '../../domain/stats';
 import type {
   Charge,
@@ -34,7 +35,8 @@ export function useStats(): StatsData {
       homePrices,
       defaultHomePriceE4: settings.defaultHomePriceE4,
     };
-    const intervals = buildIntervals(charges, ctx);
+    // Intervalli con il giudizio di anomalia (FR-021) già calcolato.
+    const intervals = markAnomalies(buildIntervals(charges, ctx), settings.anomalyThresholdPct);
     return {
       loaded: loaded !== undefined,
       charges,

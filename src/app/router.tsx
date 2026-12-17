@@ -10,6 +10,7 @@ import { ModificaRicarica } from '../ui/screens/ModificaRicarica';
 import { NuovaRicarica } from '../ui/screens/NuovaRicarica';
 import { Ricariche } from '../ui/screens/Ricariche';
 import { Statistiche } from '../ui/screens/Statistiche';
+import { Grafici } from '../ui/screens/Grafici';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { ImportStorico } from '../ui/screens/ImportStorico';
 
@@ -43,7 +44,7 @@ export function AppRoutes() {
         <Route path="/ricariche/:id" element={<ModificaRicarica />} />
         <Route path="/impostazioni" element={<Impostazioni />} />
         <Route path="/statistiche" element={<Statistiche />} />
-        <Route path="/grafici" element={<InArrivo title="Grafici" story="User Story 5" />} />
+        <Route path="/grafici" element={<Grafici />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route
           path="/import/wallbox"

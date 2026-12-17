@@ -16,6 +16,7 @@ import {
   toLocalDateValue,
 } from '../../domain/units';
 import { outboxKey } from '../../data/outbox';
+import { AnomalyBadge } from '../components/AnomalyBadge';
 import { Card } from '../components/Card';
 import { ChargeRow } from '../components/ChargeRow';
 import { SyncChip } from '../components/SyncChip';
@@ -177,8 +178,11 @@ export function Home() {
         <Card className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h2 className="m-0 text-sm font-semibold">Ultimo intervallo</h2>
-            <span className="rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-accent-text">
-              {lastInterval.levelPct}% → {lastInterval.levelPct}%
+            <span className="flex items-center gap-1.5">
+              {lastInterval.anomaly && <AnomalyBadge anomaly={lastInterval.anomaly} />}
+              <span className="rounded-full bg-ok-bg px-2.5 py-1 text-xs font-bold text-accent-text">
+                {lastInterval.levelPct}% → {lastInterval.levelPct}%
+              </span>
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -195,7 +199,9 @@ export function Home() {
               <span className="text-xs text-muted">kWh</span>
             </span>
             <span className="flex flex-col gap-0.5">
-              <span className="font-display text-xl font-semibold">
+              <span
+                className={`font-display text-xl font-semibold ${lastInterval.anomaly ? 'text-danger' : ''}`}
+              >
                 {formatKWh100(lastInterval.kWhPer100km)}
               </span>
               <span className="text-xs text-muted">kWh/100 km</span>
