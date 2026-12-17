@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+/* Tema scuro attivato dalla classe .dark su <html> (vedi src/app/theme.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token dei mockup approvati (canvas "Mockup Consumi Tesla"). */
+:root {
+  --c-bg: #f3f4ef;
+  --c-surface: #ffffff;
+  --c-surface2: #eaece5;
+  --c-text: #10130f;
+  --c-muted: #5a6056;
+  --c-border: #e0e3da;
+  --c-border2: #c9cdc2;
+  --c-accent: #c8f135;
+  --c-accent-ink: #10130f;
+  --c-accent-text: #4a6600;
+  --c-ok-bg: #eef8d2;
+  --c-warn-bg: #fdefd9;
+  --c-warn-text: #8a4b00;
+  --c-info-bg: #e6ebff;
+  --c-info-text: #2a3fb3;
+  --c-danger: #b3261e;
+  --c-danger-bg: #fce7e5;
+  --c-nav-bg: rgb(255 255 255 / 0.94);
+  --c-casa: #4a6600;
+  --c-casa-bg: #eef8d2;
+  --c-sc: #3d5bff;
+  --c-sc-bg: #e6ebff;
+  --c-ev: #c2510a;
+  --c-ev-bg: #fdebdd;
+  color-scheme: light;
+}
+
+.dark {
+  --c-bg: #0a0c0a;
+  --c-surface: #141714;
+  --c-surface2: #1f231f;
+  --c-text: #f1f3ee;
+  --c-muted: #9ba296;
+  --c-border: #252a25;
+  --c-border2: #3a403a;
+  --c-accent: #c8f135;
+  --c-accent-ink: #10130f;
+  --c-accent-text: #c8f135;
+  --c-ok-bg: #222e0b;
+  --c-warn-bg: #2e2110;
+  --c-warn-text: #ffb760;
+  --c-info-bg: #1b2140;
+  --c-info-text: #a9b8ff;
+  --c-danger: #ff7a6e;
+  --c-danger-bg: #34150f;
+  --c-nav-bg: rgb(20 23 20 / 0.94);
+  --c-casa: #c8f135;
+  --c-casa-bg: #222e0b;
+  --c-sc: #8ca0ff;
+  --c-sc-bg: #1b2140;
+  --c-ev: #ff9a5c;
+  --c-ev-bg: #3a2010;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface2: var(--c-surface2);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-border: var(--c-border);
+  --color-border2: var(--c-border2);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-text: var(--c-accent-text);
+  --color-ok-bg: var(--c-ok-bg);
+  --color-warn-bg: var(--c-warn-bg);
+  --color-warn-text: var(--c-warn-text);
+  --color-info-bg: var(--c-info-bg);
+  --color-info-text: var(--c-info-text);
+  --color-danger: var(--c-danger);
+  --color-danger-bg: var(--c-danger-bg);
+  --color-nav-bg: var(--c-nav-bg);
+  --color-casa: var(--c-casa);
+  --color-casa-bg: var(--c-casa-bg);
+  --color-sc: var(--c-sc);
+  --color-sc-bg: var(--c-sc-bg);
+  --color-ev: var(--c-ev);
+  --color-ev-bg: var(--c-ev-bg);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-accent-text);
+    outline-offset: 2px;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}

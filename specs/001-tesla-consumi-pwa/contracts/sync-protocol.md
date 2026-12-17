@@ -24,9 +24,9 @@ tocca il chip di sync. Senza rete o senza collegamento Google il ciclo non parte
 5. **Delete**: righe degli ID da eliminare ordinate per numero di riga decrescente e inviate in un
    `POST spreadsheets/{id}:batchUpdate` con una `deleteDimension` per riga, così le eliminazioni
    non spostano le righe ancora da eliminare. ID non trovato = già eliminato, successo.
-6. **Conferma**: dopo ogni risposta 2xx, rimozione dal DB delle voci inviate **solo se**
-   `updatedAt` dell'entità non è cambiato nel frattempo (altrimenti la voce resta per il ciclo
-   successivo).
+6. **Conferma**: dopo ogni risposta 2xx, rimozione dal DB delle voci inviate **solo se** la
+   loro `revision` non è cambiata nel frattempo, cioè l'entità non è stata modificata durante
+   l'invio (altrimenti la voce resta per il ciclo successivo).
 7. **Stato**: `allineato` con l'ora del ciclo, oppure `in attesa (n)` / `errore` con
    `lastError` per le voci rimaste.
 
@@ -35,6 +35,15 @@ avviene solo per ID non presenti nella mappa riletta al passo 3).
 
 **Limite noto**: se un `append` va a buon fine ma la risposta si perde, il ciclo successivo
 rilegge gli ID e trova la riga, quindi aggiorna invece di aggiungere: nessun duplicato.
+
+## Richieste non idempotenti
+
+`values:append`, `spreadsheets:batchUpdate` (`deleteDimension`, `addSheet`) e `files.create` **non**
+vengono ripetuti dal client HTTP su errore di rete o 5xx: non si sa se Google li abbia eseguiti, e
+ripeterli duplicherebbe righe o cancellerebbe la riga sbagliata. La richiesta fallisce, la voce resta
+in coda e il ciclo successivo rilegge la colonna `id` prima di decidere cosa scrivere. Il 429 si
+ripete sempre (la richiesta è stata rifiutata senza essere eseguita). Le letture e
+`values:batchUpdate` (scrittura su intervalli fissi) sono idempotenti e seguono il backoff.
 
 ## Errori
 
