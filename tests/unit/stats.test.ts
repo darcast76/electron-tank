@@ -89,4 +89,20 @@ describe('statistiche di periodo (FR-017, FR-019)', () => {
     expect(s.estimate?.kWhPer100km).toBeCloseTo(14.722, 2);
     expect(s.estimate?.marginPct).toBeCloseTo(7.075, 2);
   });
+
+  it('dati aggregati del periodo: kWh caricati per canale, totale, spesa e costo medio al kWh', () => {
+    // 20+22,5+18+20,6+21 = 102,1 kWh casa; 32 supercharger; 69,3 electroverse (storica)
+    const s = stats({ kind: 'all' });
+    expect(s.energyByChannelWh).toEqual({ casa: 102100, supercharger: 32000, electroverse: 69300 });
+    expect(s.chargedWh).toBe(203400);
+    expect(s.spendCents).toBe(2553 + 1760 + 3551);
+    expect(s.avgPriceE4).toBe(3866); // 78,64 € / 203,4 kWh = 0,3866 €/kWh
+    const empty = stats({ kind: 'custom', from: '2026-11-01', to: '2026-11-30' });
+    expect(empty).toMatchObject({
+      chargedWh: 0,
+      spendCents: 0,
+      avgPriceE4: null,
+      energyByChannelWh: {},
+    });
+  });
 });

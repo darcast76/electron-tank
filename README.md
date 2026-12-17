@@ -10,15 +10,15 @@ una copia dei dati su un Google Sheet nel proprio Drive.
 
 ## Funzioni
 
-| Schermata | Cosa fa |
-|-----------|---------|
-| Configurazione | Collega Google, importa le ricariche storiche, imposta il punto zero |
-| Home | Consumo degli ultimi 30 giorni, costo al km, spesa del mese, ultimo intervallo |
-| Nuova ricarica | Odometro, kWh, canale, livello; costo di casa calcolato dal prezzo del mese |
-| Ricariche | Elenco per mese, rettifica del prezzo di casa da bolletta, import del CSV della wallbox |
-| Statistiche | Consumi per periodo e livello, spesa per canale, intervalli con anomalie |
-| Grafici | Consumo mensile anno su anno, stagioni, spesa per canale, intervalli, costo al km |
-| Impostazioni | Google, tema, batteria, prezzi, canali, storico e punto zero |
+| Schermata      | Cosa fa                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------- |
+| Configurazione | Collega Google, importa le ricariche storiche, imposta il punto zero                    |
+| Home           | Consumo degli ultimi 30 giorni, costo al km, spesa del mese, ultimo intervallo          |
+| Nuova ricarica | Odometro, kWh, canale, livello; costo di casa calcolato dal prezzo del mese             |
+| Ricariche      | Elenco per mese, rettifica del prezzo di casa da bolletta, import del CSV della wallbox |
+| Statistiche    | Consumi per periodo e livello, spesa per canale, intervalli con anomalie                |
+| Grafici        | Consumo mensile anno su anno, stagioni, spesa per canale, intervalli, costo al km       |
+| Impostazioni   | Google, tema, batteria, prezzi, canali, storico e punto zero                            |
 
 ## Requisiti
 
@@ -30,11 +30,11 @@ una copia dei dati su un Google Sheet nel proprio Drive.
 
 1. Crea un progetto su [Google Cloud Console](https://console.cloud.google.com/).
 2. Abilita **Google Drive API** e **Google Sheets API**.
-3. In *Google Auth Platform*: pubblico **Esterno**, stato **Test**, aggiungi il tuo account tra gli
+3. In _Google Auth Platform_: pubblico **Esterno**, stato **Test**, aggiungi il tuo account tra gli
    utenti di test. Lo scope usato è solo `drive.file` (accesso ai soli file creati dall'app).
 4. Crea un client OAuth di tipo **Applicazione web** con origini JavaScript autorizzate
    `http://localhost:5173`, `http://localhost:4173` e l'URL di produzione (es.
-   `https://<utente>.github.io`). Il *client secret* non serve.
+   `https://<utente>.github.io`). Il _client secret_ non serve.
 5. Copia `.env.example` in `.env.local` e inserisci il client ID:
 
    ```bash
@@ -71,7 +71,7 @@ npm run build && npm run preview   # build di produzione su http://localhost:417
 
 Il workflow [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) pubblica `main` su GitHub
 Pages. Nel repository imposta la variabile `GOOGLE_CLIENT_ID` (Settings → Secrets and variables →
-Actions → Variables) e abilita Pages con sorgente *GitHub Actions*. GitHub Pages per repository
+Actions → Variables) e abilita Pages con sorgente _GitHub Actions_. GitHub Pages per repository
 privati richiede un piano a pagamento.
 
 ## Import di dati

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
+import { Doughnut } from 'react-chartjs-2';
 import { db } from '../../data/db';
 import { baselineStats } from '../../domain/baseline';
 import { findChannel } from '../../domain/channels';
@@ -8,12 +9,10 @@ import type { ConsumptionInterval, Period, PeriodKind } from '../../domain/types
 import {
   formatDecimal,
   formatEuro,
-  formatEuroPerKm,
   formatKWh,
   formatKWh100,
   formatKm,
   formatKmPerKwh,
-  formatPriceE4,
   formatShortDate,
   toLocalDateValue,
 } from '../../domain/units';
@@ -24,8 +23,31 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { Segmented } from '../components/Segmented';
 import { CHANNEL_STYLE } from '../components/channelStyle';
 import { useStats } from '../hooks/useStats';
+import { channelColor, useChartColors } from '../charts/chartTheme';
 
 const DAY = 86400000;
+
+type ShareBy = 'kwh' | 'eur';
+
+function Kpi({
+  value,
+  unit,
+  sub,
+  accent,
+}: {
+  value: string;
+  unit: string;
+  sub?: string;
+  accent?: boolean;
+}) {
+  return (
+    <Card tone={accent ? 'accent' : undefined} className="flex flex-col gap-1 rounded-[20px] p-3.5">
+      <span className="font-display text-[26px] font-semibold tracking-tight">{value}</span>
+      <span className={`text-[11px] font-semibold ${accent ? '' : 'text-muted'}`}>{unit}</span>
+      {sub && <span className={`text-[11px] ${accent ? '' : 'text-muted'}`}>{sub}</span>}
+    </Card>
+  );
+}
 const MAX_ROWS = 20;
 
 function IntervalRow({
@@ -77,6 +99,8 @@ export function Statistiche() {
   const [to, setTo] = useState(() => toLocalDateValue(now));
   const levels = availableLevels(intervals);
   const [chosenLevel, setLevel] = useState<number | 'all' | null>(null);
+  const [shareBy, setShareBy] = useState<ShareBy>('kwh');
+  const c = useChartColors();
   const level =
     chosenLevel ??
     (levels.includes(settings.defaultLevelPct) ? settings.defaultLevelPct : (levels[0] ?? 'all'));
@@ -100,8 +124,19 @@ export function Statistiche() {
     )
     .sort((a, b) => Date.parse(b.endAt) - Date.parse(a.endAt));
 
-  const spend = Object.entries(s.spendByChannel).sort((a, b) => b[1] - a[1]);
-  const spendTotal = spend.reduce((a, [, v]) => a + v, 0);
+  // Canali con energia o spesa nel periodo, ordinati per la grandezza scelta.
+  const shareOf = (id: string) =>
+    shareBy === 'kwh' ? (s.energyByChannelWh[id] ?? 0) : (s.spendByChannel[id] ?? 0);
+  const shareTotal = shareBy === 'kwh' ? s.chargedWh : s.spendCents;
+  const channels = [
+    ...new Set([...Object.keys(s.energyByChannelWh), ...Object.keys(s.spendByChannel)]),
+  ]
+    .map((id) => {
+      const ch = findChannel(settings.channels, id);
+      return { id, name: ch?.name ?? id, color: ch?.color ?? ('sc' as const) };
+    })
+    .sort((a, b) => shareOf(b.id) - shareOf(a.id));
+  const pct = (id: string) => (shareTotal > 0 ? (shareOf(id) / shareTotal) * 100 : 0);
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-3.5 px-5 pb-32 pt-6">
@@ -169,36 +204,41 @@ export function Statistiche() {
         </Chip>
       </div>
 
-      {s.kWhPer100km !== null ? (
-        <>
-          <div className="grid grid-cols-3 gap-2">
-            <Card tone="accent" className="flex flex-col gap-1 rounded-[20px] p-3.5">
-              <span className="font-display text-[26px] font-semibold tracking-tight">
-                {formatKWh100(s.kWhPer100km)}
-              </span>
-              <span className="text-[11px] font-semibold">kWh/100 km</span>
-            </Card>
-            <Card className="flex flex-col gap-1 rounded-[20px] p-3.5">
-              <span className="font-display text-[26px] font-semibold tracking-tight">
-                {formatKmPerKwh(s.kmPerKwh!)}
-              </span>
-              <span className="text-[11px] font-semibold text-muted">km/kWh</span>
-            </Card>
-            <Card className="flex flex-col gap-1 rounded-[20px] p-3.5">
-              <span className="font-display text-[26px] font-semibold tracking-tight">
-                {formatDecimal(s.costPerKmCents! / 100, 3)}
-              </span>
-              <span className="text-[11px] font-semibold text-muted">€/km</span>
-            </Card>
+      {(s.kWhPer100km !== null || s.chargedWh > 0) && (
+        <section className="flex flex-col gap-2" aria-label="Dati aggregati">
+          <div className="grid grid-cols-2 gap-2">
+            <Kpi
+              accent
+              value={s.kWhPer100km !== null ? formatKWh100(s.kWhPer100km) : '—'}
+              unit="kWh/100 km"
+              sub={s.kmPerKwh !== null ? `${formatKmPerKwh(s.kmPerKwh)} km/kWh` : undefined}
+            />
+            <Kpi
+              value={s.costPerKmCents !== null ? formatDecimal(s.costPerKmCents / 100, 3) : '—'}
+              unit="€/km medio"
+            />
+            <Kpi
+              value={formatKWh(s.chargedWh)}
+              unit="kWh caricati"
+              sub={formatEuro(s.spendCents)}
+            />
+            <Kpi
+              value={s.avgPriceE4 !== null ? formatDecimal(s.avgPriceE4 / 10000, 3) : '—'}
+              unit="€/kWh medio"
+            />
           </div>
-          <span className="text-xs text-muted">
-            Su {formatKm(s.km)} km · {formatKWh(s.energyWh)} kWh · {s.intervals}{' '}
-            {s.intervals === 1 ? 'intervallo valido' : 'intervalli validi'} ·{' '}
-            {formatEuro(s.costCents)}
-            {level === 'all' && ' · intervallo esteso'}
-          </span>
-        </>
-      ) : s.estimate ? (
+          {s.kWhPer100km !== null && (
+            <span className="text-xs text-muted">
+              Consumo su {formatKm(s.km)} km · {formatKWh(s.energyWh)} kWh · {s.intervals}{' '}
+              {s.intervals === 1 ? 'intervallo valido' : 'intervalli validi'} ·{' '}
+              {formatEuro(s.costCents)}
+              {level === 'all' && ' · intervallo esteso'}
+            </span>
+          )}
+        </section>
+      )}
+
+      {s.kWhPer100km !== null ? null : s.estimate ? (
         <Card tone="dashed" className="flex items-center justify-between gap-3">
           <span className="flex flex-col gap-0.5">
             <span className="text-sm font-semibold">Stima sul periodo</span>
@@ -243,29 +283,84 @@ export function Statistiche() {
         </Card>
       )}
 
-      {spend.length > 0 && (
-        <section className="flex flex-col gap-2" aria-label="Spesa per canale">
-          <div className="flex items-baseline justify-between">
-            <h2 className="m-0 text-sm font-semibold">Spesa per canale</h2>
-            <span className="text-xs text-muted">{formatEuro(spendTotal)} nel periodo</span>
+      {channels.length > 0 && shareTotal > 0 && (
+        <section className="flex flex-col gap-2" aria-label="Ricariche per canale">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="m-0 text-sm font-semibold">Per canale</h2>
+            <Segmented<ShareBy>
+              label="Ripartizione per"
+              value={shareBy}
+              onChange={setShareBy}
+              options={[
+                { value: 'kwh', label: 'kWh' },
+                { value: 'eur', label: '€' },
+              ]}
+            />
           </div>
-          <Card className="flex flex-col gap-2.5">
-            {spend.map(([id, cents]) => {
-              const ch = findChannel(settings.channels, id);
-              return (
-                <div key={id} className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className={`h-2.5 w-2.5 rounded-full ${CHANNEL_STYLE[ch?.color ?? 'sc'].dot}`}
-                  />
-                  <span className="grow text-sm font-semibold">{ch?.name ?? id}</span>
-                  <span className="text-xs text-muted">
-                    {formatPriceE4(s.avgPriceByChannelE4[id] ?? 0)}
+          <Card className="flex items-center gap-4">
+            <figure
+              className="relative m-0 h-[120px] w-[120px] shrink-0"
+              role="img"
+              aria-label={`${shareBy === 'kwh' ? 'Energia' : 'Spesa'} per canale: ${channels
+                .map((ch) => `${ch.name} ${formatDecimal(pct(ch.id), 0)}%`)
+                .join(', ')}`}
+            >
+              <Doughnut
+                aria-hidden="true"
+                data={{
+                  labels: channels.map((ch) => ch.name),
+                  datasets: [
+                    {
+                      data: channels.map((ch) =>
+                        shareBy === 'kwh' ? shareOf(ch.id) / 1000 : shareOf(ch.id) / 100,
+                      ),
+                      backgroundColor: channels.map((ch) => channelColor(c, ch.color)),
+                      borderColor: c.surface,
+                      borderWidth: 2,
+                    },
+                  ],
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  cutout: '62%',
+                  animation: false,
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false },
+                  },
+                }}
+              />
+              <figcaption className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display text-sm font-semibold">
+                  {shareBy === 'kwh' ? formatKWh(s.chargedWh) : formatEuro(s.spendCents)}
+                </span>
+                <span className="text-[10px] text-muted">
+                  {shareBy === 'kwh' ? 'kWh' : 'totale'}
+                </span>
+              </figcaption>
+            </figure>
+            <ul className="m-0 flex min-w-0 grow list-none flex-col gap-2 p-0">
+              {channels.map((ch) => (
+                <li key={ch.id} className="flex flex-col gap-0.5">
+                  <span className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${CHANNEL_STYLE[ch.color].dot}`}
+                    />
+                    <span className="grow truncate text-sm font-semibold">{ch.name}</span>
+                    <span className="text-sm font-semibold">{formatDecimal(pct(ch.id), 0)}%</span>
                   </span>
-                  <span className="w-20 text-right text-sm font-semibold">{formatEuro(cents)}</span>
-                </div>
-              );
-            })}
+                  <span className="pl-[18px] text-[11px] text-muted">
+                    {formatKWh(s.energyByChannelWh[ch.id] ?? 0)} kWh ·{' '}
+                    {formatEuro(s.spendByChannel[ch.id] ?? 0)}
+                  </span>
+                  <span className="pl-[18px] text-[11px] text-muted">
+                    {formatDecimal((s.avgPriceByChannelE4[ch.id] ?? 0) / 10000, 3)} €/kWh
+                  </span>
+                </li>
+              ))}
+            </ul>
           </Card>
         </section>
       )}
@@ -285,11 +380,6 @@ export function Statistiche() {
               />
             ))}
           </Card>
-          {s.costPerKmCents !== null && (
-            <span className="text-xs text-muted">
-              Costo medio {formatEuroPerKm(s.costPerKmCents)}/km nel periodo.
-            </span>
-          )}
         </section>
       )}
     </main>
