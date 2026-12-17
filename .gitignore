@@ -6,7 +6,7 @@ test-results/
 .env.local
 .env.*.local
 .claude/settings.local.json
-data/
+/data/
 *.log
 .DS_Store
 .claude/launch.json
