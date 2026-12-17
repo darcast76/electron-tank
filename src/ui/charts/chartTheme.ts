@@ -1,8 +1,10 @@
 import {
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
   Chart,
+  DoughnutController,
   LinearScale,
   LineController,
   LineElement,
@@ -12,8 +14,10 @@ import {
 } from 'chart.js';
 import { useIsDark } from '../../app/theme';
 
-// Solo i controller usati: linee e barre (research R12).
+// Solo i controller usati: linee, barre e ciambella (research R12).
 Chart.register(
+  ArcElement,
+  DoughnutController,
   LineController,
   LineElement,
   PointElement,

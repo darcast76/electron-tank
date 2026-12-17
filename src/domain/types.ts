@@ -166,6 +166,12 @@ export interface PeriodStats {
   costPerKmCents: number | null;
   spendByChannel: Record<string, number>;
   avgPriceByChannelE4: Record<string, number>;
+  /** kWh caricati per canale nel periodo (tutte le ricariche, storiche incluse). */
+  energyByChannelWh: Record<string, number>;
+  /** Totale caricato e speso nel periodo, e costo medio al kWh (null senza energia). */
+  chargedWh: number;
+  spendCents: number;
+  avgPriceE4: number | null;
   estimate?: { kWhPer100km: number; marginPct: number };
 }
 

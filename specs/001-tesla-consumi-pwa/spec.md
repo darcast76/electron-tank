@@ -254,7 +254,10 @@ se ripetuto, non modifica nulla.
   mostrare il margine di errore; la stima MUST essere mostrata solo se il margine è inferiore al
   10% del valore.
 - **FR-019**: L'app MUST mostrare la spesa totale e per canale per mese e per periodo, e il costo
-  medio al kWh per canale.
+  medio al kWh per canale. Per il periodo scelto MUST mostrare come dati aggregati il consumo in
+  kWh/100 km, il costo medio al km, i kWh totali caricati e il costo medio al kWh (spesa totale /
+  kWh caricati, ricariche storiche incluse), e un grafico a torta della ripartizione per canale,
+  in kWh o in euro.
 
 **Grafici e anomalie**
 

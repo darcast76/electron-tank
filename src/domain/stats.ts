@@ -128,6 +128,9 @@ export function periodStats(
     ]),
   );
 
+  const chargedWh = Object.values(whByChannel).reduce((a, x) => a + x, 0);
+  const spendCents = Object.values(spendByChannel).reduce((a, x) => a + x, 0);
+
   const ok = km > 0 && energyWh > 0;
   return {
     period,
@@ -141,6 +144,10 @@ export function periodStats(
     costPerKmCents: ok ? costCents / km : null,
     spendByChannel,
     avgPriceByChannelE4,
+    energyByChannelWh: whByChannel,
+    chargedWh,
+    spendCents,
+    avgPriceE4: chargedWh > 0 ? costPerKwhE4(spendCents, chargedWh) : null,
     ...(estimate ? { estimate } : {}),
   };
 }

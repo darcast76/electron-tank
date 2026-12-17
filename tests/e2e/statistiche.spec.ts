@@ -24,8 +24,17 @@ test('due ricariche al 65%: 150 km e 22,5 kWh → 15,0 kWh/100 km e 6,67 km/kWh'
     'aria-pressed',
     'true',
   );
-  await expect(page.getByText(/Su 150 km · 22,5 kWh · 1 intervallo valido/)).toBeVisible();
-  await expect(page.getByText('6,67', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Consumo su 150 km · 22,5 kWh · 1 intervallo valido/)).toBeVisible();
+  const kpi = page.getByRole('region', { name: 'Dati aggregati' });
+  await expect(kpi.getByText('6,67 km/kWh')).toBeVisible();
+  await expect(kpi.getByText('kWh caricati')).toBeVisible();
+  await expect(kpi.getByText('€/kWh medio')).toBeVisible();
+
+  // ripartizione per canale: tutto su Casa
+  const perCanale = page.getByRole('region', { name: 'Ricariche per canale' });
+  await expect(perCanale.getByRole('img', { name: /Energia per canale: Casa 100%/ })).toBeVisible();
+  await perCanale.getByRole('button', { name: '€' }).click();
+  await expect(perCanale.getByRole('img', { name: /Spesa per canale: Casa 100%/ })).toBeVisible();
 
   // periodo personalizzato senza dati
   await page.getByRole('button', { name: 'Date' }).click();

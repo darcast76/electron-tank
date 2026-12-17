@@ -231,6 +231,8 @@ Servono a tutte le story (in particolare la replica sul foglio richiesta da US1)
 - [X] T082 [P] Scrivere `tests/e2e/performance.spec.ts`: apertura a freddo della build installabile < 2 s con CPU rallentata 4× via Chrome DevTools Protocol (profilo mobile) e inserimento di una ricarica Casa dalla Home al salvataggio con al massimo 3 campi digitati e < 20 s di interazione simulata (plan.md Performance Goals, SC-001)
 - [ ] T083 Aprire la PR da `001-tesla-consumi-pwa` verso `main` con CI verde e review (anche `/code-review`) prima del merge (costituzione, Flusso di Sviluppo)
 - [ ] T084 Eseguire gli scenari V1-V11 di `specs/001-tesla-consumi-pwa/quickstart.md` con un account Google di test e riportare l'esito
+- [X] T085 [US2] Estendere `periodStats` in `src/domain/stats.ts` con kWh caricati per canale, totale caricato, spesa totale e costo medio al kWh del periodo, con test in `tests/unit/stats.test.ts` (FR-019)
+- [X] T086 [US2] In `src/ui/screens/Statistiche.tsx` mostrare i dati aggregati (kWh/100 km, €/km, kWh caricati, €/kWh) in una griglia 2×2 e sostituire l'elenco "Spesa per canale" con un grafico a ciambella per canale, commutabile kWh/€, con legenda accessibile; aggiornare `tests/e2e/statistiche.spec.ts` (FR-019)
 
 ---
 
